@@ -56,7 +56,10 @@ export const authMock = {
       ? usersByToken.get(token) ??
         (token === `mock-token-${mockUser.id}` ? mockUser : undefined)
       : undefined;
-    if (!user) throw new ApiError(401, "UNAUTHORIZED", "Your session has expired.");
+    if (!user) {
+      useAuthStore.getState().expireSession();
+      throw new ApiError(401, "UNAUTHORIZED", "Your session has expired.");
+    }
     return { user };
   },
 };
