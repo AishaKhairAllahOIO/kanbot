@@ -44,6 +44,7 @@ import { useTodoMutations } from "@/features/todos/hooks/useTodos";
 import { useDocumentTitle } from "@/shared/hooks/useDocumentTitle";
 import { Topbar } from "@/app/layouts";
 import { useLayoutStore } from "@/app/layouts/AppLayout/shared/store/layoutStore";
+import { useToast } from "@/app/providers/toast";
 
 const loadBurndownChart = () =>
   import("../components/BurndownChart").then((module) => ({
@@ -81,6 +82,7 @@ export function BoardPage() {
     sprintsQuery.data?.sprints.find((item) => item.status === "active")?.id;
   const boardQuery = useSprintBoard(activeSprintId);
   const todoMutations = useTodoMutations(projectId);
+  const showToast = useToast();
   const collapsedSections = useUiPreferencesStore(
     (state) => state.collapsedSections,
   );
@@ -254,8 +256,17 @@ export function BoardPage() {
     todoId: string,
     status: TodoStatus,
     position: number,
-  ) {
+  ): boolean {
+    const todo = allTodos.find((item) => item.id === todoId);
+    if (!todo) return false;
+    const currentStage = TODO_STATUSES.indexOf(todo.status);
+    const targetStage = TODO_STATUSES.indexOf(status);
+    if (Math.abs(targetStage - currentStage) > 1) {
+      showToast("Move a todo one stage at a time.", "error");
+      return false;
+    }
     todoMutations.move.mutate({ todoId, body: { status, position } });
+    return true;
   }
 
   function toggleColumnCollapsed(status: TodoStatus) {
@@ -394,10 +405,10 @@ export function BoardPage() {
     setDraggedCardHeight(undefined);
   }
 
-  function handleDragEnd(event: DragEndEvent) {
-    if (!board || !event.over || event.active.id === event.over.id) return;
+  function handleDragEnd(event: DragEndEvent): boolean {
+    if (!board || !event.over || event.active.id === event.over.id) return false;
     const activeTodo = allTodos.find((t) => t.id === event.active.id);
-    if (!activeTodo) return;
+    if (!activeTodo) return false;
     const overId = String(event.over.id);
     const overTodo = allTodos.find((t) => t.id === overId);
     const targetStatus =
@@ -422,7 +433,7 @@ export function BoardPage() {
               ? 1
               : 0
             : 0);
-    moveTodoToPosition(activeTodo.id, targetStatus, position);
+    return moveTodoToPosition(activeTodo.id, targetStatus, position);
   }
 
   function finishDrag(event: DragEndEvent) {
@@ -437,12 +448,8 @@ export function BoardPage() {
         ? (droppedOver.slice("column:".length) as TodoStatus)
         : null);
 
-    if (
-      draggedTodo &&
-      event.over &&
-      event.active.id !== event.over.id &&
-      targetStatus === "done"
-    ) {
+    const moved = handleDragEnd(event);
+    if (moved && draggedTodo && targetStatus === "done") {
       if (doneFlashTimeout.current) clearTimeout(doneFlashTimeout.current);
       setDoneFlashTodoId(draggedTodo.id);
       doneFlashTimeout.current = setTimeout(() => {
@@ -451,7 +458,6 @@ export function BoardPage() {
       }, 600);
     }
 
-    handleDragEnd(event);
     requestAnimationFrame(() => {
       clearDragState();
       if (isMobile && targetStatus) {

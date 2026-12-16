@@ -20,6 +20,7 @@ import { Button } from '@/shared/components/Button'
 import { Tooltip } from '@/shared/components/Tooltip'
 import { TODO_PRIORITIES, TODO_TYPES } from '@/shared/types/api'
 import { priorityConfig, typeConfig } from '@/features/todos/config/todoConfig'
+import { slugifyFilter } from '../utils/backlogFilterSlug'
 
 type FilterCategory = 'type' | 'priority' | 'labels'
 
@@ -231,7 +232,7 @@ export function BacklogToolbar({
                   {activeCategory === 'labels' && (
                     <>
                       {availableLabels.length ? availableLabels.map((availableLabel) => {
-                        const selected = draftLabel === availableLabel
+                        const selected = slugifyFilter(draftLabel) === slugifyFilter(availableLabel)
                         return (
                           <button
                             key={availableLabel}

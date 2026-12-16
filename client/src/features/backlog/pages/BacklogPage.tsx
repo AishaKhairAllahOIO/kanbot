@@ -21,7 +21,6 @@ import { Button } from "@/shared/components/Button";
 import { EmptyState } from "@/shared/components/EmptyState";
 import { Modal } from "@/shared/components/Modal";
 import { Skeleton } from "@/shared/components/Skeleton";
-import { useDebouncedValue } from "@/shared/hooks/useDebouncedValue";
 import { useDocumentTitle } from "@/shared/hooks/useDocumentTitle";
 import { useLayoutStore } from "@/app/layouts/AppLayout/shared/store/layoutStore";
 import { useUiPreferencesStore } from "@/app/stores/uiPreferencesStore";
@@ -43,6 +42,11 @@ import { TodoRowPreview } from "@/features/todos/components/TodoRow";
 import { SprintFormDialog } from "@/features/sprints/components/SprintFormDialog";
 import { LabelManagementDialog } from "@/features/todos/components/labels";
 import { SprintTemplateDialog } from "@/features/sprints/components/SprintTemplateDialog";
+import {
+  buildBacklogFilterPath,
+  matchesBacklogFilters,
+  parseBacklogFilterPath,
+} from "@/features/backlog/utils/backlogFilterSlug";
 
 interface TodoListDragData {
   listId: string;
@@ -67,6 +71,9 @@ export function BacklogPage() {
   const { projectId = "" } = useParams();
   const location = useLocation();
   const navigate = useNavigate();
+  const pendingFilterPath = useRef<string | null>(null);
+  const lastFilterPath = useRef(location.pathname);
+  const skipFilterPathSync = useRef(false);
   const stateHighlightTimeout = useRef<number | null>(null);
   const setAiPlanningTab = useLayoutStore((state) => state.setAiPlanningTab);
   const setSectionCollapsed = useUiPreferencesStore((state) => state.setCollapsed);
@@ -74,10 +81,15 @@ export function BacklogPage() {
     () => new Set(),
   );
   const [highlightedSprintId, setHighlightedSprintId] = useState<string | null>(null);
-  const [search, setSearch] = useState("");
-  const [priority, setPriority] = useState<TodoPriority | "">("");
-  const [type, setType] = useState<TodoType | "">("");
-  const [label, setLabel] = useState("");
+  const [initialFilters] = useState(() =>
+    parseBacklogFilterPath(location.pathname, projectId),
+  );
+  const [search, setSearch] = useState(initialFilters.search);
+  const [priority, setPriority] = useState<TodoPriority | "">(
+    initialFilters.priority,
+  );
+  const [type, setType] = useState<TodoType | "">(initialFilters.type);
+  const [label, setLabel] = useState(initialFilters.label);
   const [selectedTodoId, setSelectedTodoId] = useState<string | null>(null);
   const [deletingTodo, setDeletingTodo] = useState<Todo>();
   const [deleteError, setDeleteError] = useState("");
@@ -86,6 +98,39 @@ export function BacklogPage() {
   const [sprintTemplateOpen, setSprintTemplateOpen] = useState(false);
   const [draggedTodo, setDraggedTodo] = useState<Todo | null>(null);
   const [draggedTodoWidth, setDraggedTodoWidth] = useState<number | null>(null);
+
+  useEffect(() => {
+    if (pendingFilterPath.current === location.pathname) {
+      pendingFilterPath.current = null;
+      lastFilterPath.current = location.pathname;
+      return;
+    }
+    if (lastFilterPath.current === location.pathname) return;
+
+    lastFilterPath.current = location.pathname;
+    skipFilterPathSync.current = true;
+    const filters = parseBacklogFilterPath(location.pathname, projectId);
+    setSearch(filters.search);
+    setPriority(filters.priority);
+    setType(filters.type);
+    setLabel(filters.label);
+  }, [location.pathname, projectId]);
+
+  useEffect(() => {
+    if (skipFilterPathSync.current) {
+      skipFilterPathSync.current = false;
+      return;
+    }
+    const nextPath = buildBacklogFilterPath(projectId, {
+      search,
+      priority,
+      type,
+      label,
+    });
+    if (nextPath === location.pathname) return;
+    pendingFilterPath.current = nextPath;
+    navigate(nextPath, { replace: true });
+  }, [label, location.pathname, navigate, priority, projectId, search, type]);
 
   useEffect(() => {
     let highlightTimeout: number | undefined;
@@ -162,15 +207,7 @@ export function BacklogPage() {
     }
   }, []);
 
-  const debouncedSearch = useDebouncedValue(search);
-  const query = {
-    sprintId: "backlog" as const,
-    ...(debouncedSearch.trim() ? { search: debouncedSearch.trim() } : {}),
-    ...(priority ? { priority } : {}),
-    ...(type ? { type } : {}),
-  };
-  const todosQuery = useTodos(projectId, query);
-  const allTodosQuery = useTodos(projectId, { sprintId: "backlog" });
+  const projectTodosQuery = useTodos(projectId);
   const sprintsQuery = useSprints(projectId);
   const todoMove = useMoveTodo(projectId);
   const dragSensors = useSensors(
@@ -189,13 +226,24 @@ export function BacklogPage() {
     setAiPlanningTab(tab);
   }
 
-  const todos = useMemo(
-    () => todosQuery.data?.todos ?? [],
-    [todosQuery.data?.todos],
+  const projectTodos = useMemo(
+    () => projectTodosQuery.data?.todos ?? [],
+    [projectTodosQuery.data?.todos],
   );
-  const allTodos = useMemo(
-    () => allTodosQuery.data?.todos ?? [],
-    [allTodosQuery.data?.todos],
+  const backlogTodos = useMemo(
+    () => projectTodos.filter((todo) => todo.sprintId === null),
+    [projectTodos],
+  );
+  const filteredProjectTodos = useMemo(
+    () =>
+      projectTodos.filter((todo) =>
+        matchesBacklogFilters(todo, { search, priority, type, label }),
+      ),
+    [label, priority, projectTodos, search, type],
+  );
+  const filteredTodos = useMemo(
+    () => filteredProjectTodos.filter((todo) => todo.sprintId === null),
+    [filteredProjectTodos],
   );
   const sprints = sprintsQuery.data?.sprints ?? [];
   const plannedSprints = sprints.filter(
@@ -206,17 +254,12 @@ export function BacklogPage() {
 
   const availableLabels = useMemo(() => {
     const set = new Set<string>();
-    allTodos.forEach((t) => t.labels.forEach((l) => set.add(l)));
+    projectTodos.forEach((t) => t.labels.forEach((l) => set.add(l)));
     return Array.from(set).sort();
-  }, [allTodos]);
-
-  const filteredTodos = useMemo(() => {
-    if (!label) return todos;
-    return todos.filter((todo) => todo.labels.includes(label));
-  }, [todos, label]);
+  }, [projectTodos]);
 
   const filtersActive = Boolean(search.trim() || priority || type || label);
-  const totalPoints = allTodos.reduce(
+  const totalPoints = backlogTodos.reduce(
     (sum, todo) => sum + (todo.storyPoints ?? 0),
     0,
   );
@@ -275,13 +318,13 @@ export function BacklogPage() {
       <Topbar
         title="Backlog"
         meta={
-          allTodosQuery.isLoading ? (
+          projectTodosQuery.isLoading ? (
             <span role="status" aria-label="Loading backlog summary">
               <Skeleton className="h-4 w-24" />
             </span>
           ) : (
             <span className="shrink-0">
-              {allTodos.length} todos · {totalPoints} pts
+              {backlogTodos.length} todos · {totalPoints} pts
             </span>
           )
         }
@@ -300,11 +343,11 @@ export function BacklogPage() {
         onManageLabels={() => setManageLabelsOpen(true)}
         onOpenSprintTemplate={() => setSprintTemplateOpen(true)}
         onExportCsv={() =>
-          exportTodosToCsv(allTodos, `${projectId}-backlog.csv`)
+          exportTodosToCsv(backlogTodos, `${projectId}-backlog.csv`)
         }
         onExportMarkdown={() =>
           exportTodosToMarkdown(
-            allTodos,
+            backlogTodos,
             `Project Backlog`,
             `${projectId}-backlog.md`,
           )
@@ -351,28 +394,14 @@ export function BacklogPage() {
         }}
       >
         <div className="page-gutter pb-8 pt-4">
-          {todosQuery.isError && (
+          {projectTodosQuery.isError && (
             <div className="mb-4">
               <EmptyState
-                title="Backlog could not be loaded"
-                description={getErrorMessage(todosQuery.error)}
+                title="Project todos could not be loaded"
+                description={getErrorMessage(projectTodosQuery.error)}
                 error
                 action={
-                  <Button onClick={() => void todosQuery.refetch()}>
-                    Try again
-                  </Button>
-                }
-              />
-            </div>
-          )}
-          {allTodosQuery.isError && (
-            <div className="mb-4">
-              <EmptyState
-                title="Backlog details could not be loaded"
-                description={getErrorMessage(allTodosQuery.error)}
-                error
-                action={
-                  <Button onClick={() => void allTodosQuery.refetch()}>
+                  <Button onClick={() => void projectTodosQuery.refetch()}>
                     Try again
                   </Button>
                 }
@@ -407,6 +436,9 @@ export function BacklogPage() {
               key={sprint.id}
               projectId={projectId}
               sprint={sprint}
+              filters={{ search, priority, type, label }}
+              filtersActive={filtersActive}
+              onClearFilters={clearFilters}
               isHighlighted={highlightedSprintId === sprint.id}
               sprints={sprints}
               activeSprint={activeSprint}
@@ -418,16 +450,16 @@ export function BacklogPage() {
             />
           ))}
 
-          {todosQuery.isLoading ? (
+          {projectTodosQuery.isLoading ? (
             <BacklogLoadingSkeleton />
-          ) : !todosQuery.isError ? (
+          ) : !projectTodosQuery.isError ? (
             <BacklogTodoSection
               highlightedTodoIds={newlyAddedTodoIds}
               projectId={projectId}
               todos={filteredTodos}
-              totalTodos={allTodos.length}
+              totalTodos={backlogTodos.length}
               totalPoints={totalPoints}
-              summaryLoading={allTodosQuery.isLoading}
+              summaryLoading={projectTodosQuery.isLoading}
               sprints={sprints}
               filtersActive={filtersActive}
               isSelected={bulk.isSelected}

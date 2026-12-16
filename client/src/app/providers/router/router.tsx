@@ -52,7 +52,7 @@ export function AppRouter() {
           <Route path="profile" element={<Suspense fallback={<Topbar title="Profile" />}><ProfilePage /></Suspense>} />
           <Route path="projects" element={<ProjectsPage />} />
           <Route path="projects/:projectId" element={<ProjectRedirect />} />
-          <Route path="projects/:projectId/backlog" element={<Suspense fallback={<Topbar title="Backlog" />}><BacklogPage /></Suspense>} />
+          <Route path="projects/:projectId/backlog/*" element={<Suspense fallback={<Topbar title="Backlog" />}><BacklogPage /></Suspense>} />
           <Route path="projects/:projectId/board" element={<Suspense fallback={<Topbar title="Active Sprint" />}><BoardPage /></Suspense>} />
           <Route path="projects/:projectId/sprints" element={<Suspense fallback={<Topbar title="Sprints History" />}><SprintsPage /></Suspense>} />
         </Route>

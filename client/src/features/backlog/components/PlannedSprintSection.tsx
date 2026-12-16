@@ -19,10 +19,15 @@ import { StartSprintDialog } from '@/features/sprints/components/StartSprintDial
 import { CollapsibleSectionHeader } from './CollapsibleSectionHeader'
 import { useUiPreferencesStore } from '@/app/stores/uiPreferencesStore'
 import { scrollBacklogSectionIntoView } from '@/features/backlog/utils/scrollBacklogSection'
+import { matchesBacklogFilters } from '@/features/backlog/utils/backlogFilterSlug'
+import type { BacklogFilters } from '@/features/backlog/utils/backlogFilterSlug'
 
 interface PlannedSprintSectionProps {
   projectId: string
   sprint: Sprint
+  filters: BacklogFilters
+  filtersActive: boolean
+  onClearFilters: () => void
   isHighlighted?: boolean
   sprints: Sprint[]
   activeSprint: Sprint | null
@@ -36,6 +41,9 @@ interface PlannedSprintSectionProps {
 export function PlannedSprintSection({
   projectId,
   sprint,
+  filters,
+  filtersActive,
+  onClearFilters,
   isHighlighted = false,
   sprints,
   activeSprint,
@@ -61,11 +69,13 @@ export function PlannedSprintSection({
   const todosQuery = useTodos(projectId, { sprintId: sprint.id })
   const todoMutations = useMoveTodo(projectId)
   const sprintMutations = useDeleteSprint(projectId)
-  const todos = todosQuery.data?.todos ?? []
+  const allTodos = todosQuery.data?.todos ?? []
+  const todos = allTodos.filter((todo) => matchesBacklogFilters(todo, filters))
   const itemIds = todos.map((todo) => todo.id)
   const { setNodeRef, isOver } = useDroppable({
     id: `list:${sprint.id}`,
     data: { listId: sprint.id, itemIds },
+    disabled: filtersActive || !expanded,
   })
 
   const updateScrollCue = useCallback(() => {
@@ -143,6 +153,7 @@ export function PlannedSprintSection({
               <Skeleton className="h-6 w-24 rounded-full" />
             ) : (
               <span className="rounded-full bg-surface px-2.5 py-1 text-caption font-medium tabular-nums text-muted">
+                {filtersActive && `${todos.length} shown · `}
                 {sprint.stats.totalTodos} todos · {sprint.stats.totalPoints} pts
               </span>
             )}
@@ -227,6 +238,12 @@ export function PlannedSprintSection({
               error
               action={<Button onClick={() => void todosQuery.refetch()}>Try again</Button>}
             />
+          ) : todos.length === 0 && filtersActive && allTodos.length > 0 ? (
+            <EmptyState
+              title="No todos match"
+              description="Try a different search or clear the filters."
+              action={<Button onClick={onClearFilters}>Clear filters</Button>}
+            />
           ) : todos.length === 0 ? (
             <EmptyState
               title="No todos in this sprint"
@@ -244,7 +261,7 @@ export function PlannedSprintSection({
                   <SortableTodoList
                     todos={todos}
                     sprints={sprints}
-                    canReorder
+                    canReorder={!filtersActive}
                     listId={sprint.id}
                     manageDragContext={false}
                     isSelected={isSelected}
