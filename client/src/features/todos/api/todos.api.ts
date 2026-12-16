@@ -1,4 +1,5 @@
 import { request } from "../../../shared/api/client";
+import { isMockMode } from "../../../shared/api/mockMode";
 import type {
   BulkCreateTodosRequest,
   BulkCreateTodosResponse,
@@ -9,6 +10,7 @@ import type {
   UpdateTodoRequest,
 } from "../../../shared/types/api";
 import { TODOS_ENDPOINTS } from "../api/todos.endpoints";
+import { todosMock } from "../api/todos.mock";
 
 function queryString(query: TodoListQuery) {
   const params = new URLSearchParams();
@@ -20,37 +22,53 @@ function queryString(query: TodoListQuery) {
 
 export const todosApi = {
   list: (projectId: string, query: TodoListQuery = {}) =>
-    request<{ todos: Todo[] }>(
-      "GET",
-      `${TODOS_ENDPOINTS.LIST(projectId)}${queryString(query)}`,
-    ),
+    isMockMode
+      ? todosMock.list(projectId, query)
+      : request<{ todos: Todo[] }>(
+          "GET",
+          `${TODOS_ENDPOINTS.LIST(projectId)}${queryString(query)}`,
+        ),
 
   get: (todoId: string) =>
-    request<{ todo: Todo }>("GET", TODOS_ENDPOINTS.DETAILS(todoId)),
+    isMockMode
+      ? todosMock.get(todoId)
+      : request<{ todo: Todo }>("GET", TODOS_ENDPOINTS.DETAILS(todoId)),
 
   create: (projectId: string, body: CreateTodoRequest) =>
-    request<{ todo: Todo }>(
-      "POST",
-      TODOS_ENDPOINTS.CREATE(projectId),
-      body,
-    ),
+    isMockMode
+      ? todosMock.create(projectId, body)
+      : request<{ todo: Todo }>(
+          "POST",
+          TODOS_ENDPOINTS.CREATE(projectId),
+          body,
+        ),
 
   createMany: (projectId: string, body: BulkCreateTodosRequest) =>
-    request<BulkCreateTodosResponse>(
-      "POST",
-      TODOS_ENDPOINTS.BULK_CREATE(projectId),
-      body,
-    ),
+    isMockMode
+      ? todosMock.createMany(projectId, body)
+      : request<BulkCreateTodosResponse>(
+          "POST",
+          TODOS_ENDPOINTS.BULK_CREATE(projectId),
+          body,
+        ),
 
   update: (todoId: string, body: UpdateTodoRequest) =>
-    request<{ todo: Todo }>("PATCH", TODOS_ENDPOINTS.UPDATE(todoId), body),
+    isMockMode
+      ? todosMock.update(todoId, body)
+      : request<{ todo: Todo }>("PATCH", TODOS_ENDPOINTS.UPDATE(todoId), body),
 
   move: (todoId: string, body: MoveTodoRequest) =>
-    request<{ todo: Todo }>("POST", TODOS_ENDPOINTS.MOVE(todoId), body),
+    isMockMode
+      ? todosMock.move(todoId, body)
+      : request<{ todo: Todo }>("POST", TODOS_ENDPOINTS.MOVE(todoId), body),
 
   remove: (todoId: string) =>
-    request<void>("DELETE", TODOS_ENDPOINTS.DELETE(todoId)),
+    isMockMode
+      ? todosMock.remove(todoId)
+      : request<void>("DELETE", TODOS_ENDPOINTS.DELETE(todoId)),
 
   restore: (todoId: string) =>
-    request<{ todo: Todo }>("POST", TODOS_ENDPOINTS.RESTORE(todoId)),
+    isMockMode
+      ? todosMock.restore(todoId)
+      : request<{ todo: Todo }>("POST", TODOS_ENDPOINTS.RESTORE(todoId)),
 };

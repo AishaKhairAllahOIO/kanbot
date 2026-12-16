@@ -5,6 +5,7 @@ import { Button } from '../../../shared/components/Button'
 import { EmptyState } from '../../../shared/components/EmptyState'
 import { Skeleton } from '../../../shared/components/Skeleton'
 import { useDocumentTitle } from '../../../shared/hooks/useDocumentTitle'
+import { useDebouncedValue } from '../../../shared/hooks/useDebouncedValue'
 import { Topbar } from '@/app/layouts'
 import { useProjects } from '../hooks/useProjects'
 import { useProjectActions } from '../hooks/useProjectActions'
@@ -20,14 +21,15 @@ export function ProjectsPage() {
   const projectsQuery = useProjects()
   const projectActions = useProjectActions()
   const [search, setSearch] = useState('')
+  const debouncedSearch = useDebouncedValue(search)
   const projects = projectsQuery.data?.projects ?? emptyProjects
   const filteredProjects = useMemo(() => {
-    const query = search.trim().toLocaleLowerCase()
+    const query = debouncedSearch.trim().toLocaleLowerCase()
     if (!query) return projects
     return projects.filter((project) =>
       [project.name, project.key, project.description].some((value) => value.toLocaleLowerCase().includes(query)),
     )
-  }, [projects, search])
+  }, [projects, debouncedSearch])
 
   return (
     <section>

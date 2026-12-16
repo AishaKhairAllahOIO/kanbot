@@ -1,10 +1,11 @@
 import type { TodoStatus } from '@/shared/types/api'
+import { boardStageData } from '@/shared/designDirectionData'
 
 export const statusNames: Record<TodoStatus, string> = {
-  todo: 'To Do',
-  in_progress: 'In Progress',
-  in_review: 'In Review',
-  done: 'Done',
+  todo: boardStageData.todo.label,
+  in_progress: boardStageData.in_progress.label,
+  in_review: boardStageData.in_review.label,
+  done: boardStageData.done.label,
 }
 
 export const statusDot: Record<TodoStatus, string> = {

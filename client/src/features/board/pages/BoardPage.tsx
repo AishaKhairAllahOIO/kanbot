@@ -23,6 +23,7 @@ import { useProjects } from "@/features/projects/hooks/useProjects";
 import { useSprintBoard } from "@/features/sprints/hooks/useSprintBoard";
 import { useSprints } from "@/features/sprints/hooks/useSprints";
 import { useUiPreferencesStore } from "@/app/stores/uiPreferencesStore";
+import { boardMobileMediaQuery } from "@/shared/designDirectionData";
 import {
   TODO_STATUSES,
   type Todo,
@@ -112,7 +113,7 @@ export function BoardPage() {
   const [isMobile, setIsMobile] = useState(
     () =>
       typeof window !== "undefined" &&
-      window.matchMedia("(max-width: 63.999rem)").matches,
+      window.matchMedia(boardMobileMediaQuery).matches,
   );
   const [edgeZone, setEdgeZone] = useState<"start" | "end" | null>(null);
   const edgeDirectionRef = useRef<"start" | "end" | null>(null);
@@ -212,7 +213,7 @@ export function BoardPage() {
   }, []);
 
   useEffect(() => {
-    const mediaQuery = window.matchMedia("(max-width: 63.999rem)");
+    const mediaQuery = window.matchMedia(boardMobileMediaQuery);
     const updateViewport = () => setIsMobile(mediaQuery.matches);
     mediaQuery.addEventListener("change", updateViewport);
     return () => mediaQuery.removeEventListener("change", updateViewport);

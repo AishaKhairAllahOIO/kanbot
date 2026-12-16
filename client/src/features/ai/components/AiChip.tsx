@@ -1,4 +1,4 @@
-import { Bot } from 'lucide-react'
+import { aiIcon as Bot } from '@/shared/designDirectionData'
 
 export function AiChip() {
   return (

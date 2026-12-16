@@ -7,11 +7,13 @@ import { Alert } from "@/shared/components/Alert";
 import { Button } from "@/shared/components/Button";
 import { Field, TextInput } from "@/shared/components/Field";
 import { toApiError } from "@/shared/api/errors";
+import { isMockMode } from "@/shared/api/mockMode";
 import { paths } from "@/shared/config/paths";
 import { useAuthStore } from "@/features/auth/store/auth.store";
 import { useLogin } from "../hooks/useLogin";
 import { loginSchema, type LoginValues } from "../schemas/auth.schemas";
 import { applyServerErrors } from "../utils/applyServerErrors";
+import { MOCK_LOGIN_CREDENTIALS } from "../api/auth.mock";
 
 export function LoginForm() {
   const sessionExpired = useAuthStore(
@@ -27,7 +29,9 @@ export function LoginForm() {
     formState: { errors },
   } = useForm<LoginValues>({
     resolver: zodResolver(loginSchema),
-    defaultValues: { email: "", password: "" },
+    defaultValues: isMockMode
+      ? MOCK_LOGIN_CREDENTIALS
+      : { email: "", password: "" },
   });
 
   const onSubmit = handleSubmit(async (values) => {

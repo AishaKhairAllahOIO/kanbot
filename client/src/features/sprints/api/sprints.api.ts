@@ -1,4 +1,5 @@
 import { request } from "../../../shared/api/client";
+import { isMockMode } from "../../../shared/api/mockMode";
 import { SPRINTS_ENDPOINTS } from "../api/sprints.endpoints";
 import type {
   CompleteSprintRequest,
@@ -8,38 +9,55 @@ import type {
   StartSprintRequest,
   UpdateSprintRequest,
 } from "../../../shared/types/api";
+import { sprintsMock } from "../api/sprints.mock";
 
 export const sprintsApi = {
   list: (projectId: string) =>
-    request<{ sprints: Sprint[] }>("GET", SPRINTS_ENDPOINTS.LIST(projectId)),
+    isMockMode
+      ? sprintsMock.list(projectId)
+      : request<{ sprints: Sprint[] }>("GET", SPRINTS_ENDPOINTS.LIST(projectId)),
   get: (sprintId: string) =>
-    request<{ sprint: Sprint }>("GET", SPRINTS_ENDPOINTS.DETAILS(sprintId)),
+    isMockMode
+      ? sprintsMock.get(sprintId)
+      : request<{ sprint: Sprint }>("GET", SPRINTS_ENDPOINTS.DETAILS(sprintId)),
   board: (sprintId: string) =>
-    request<SprintBoardResponse>("GET", SPRINTS_ENDPOINTS.BOARD(sprintId)),
+    isMockMode
+      ? sprintsMock.board(sprintId)
+      : request<SprintBoardResponse>("GET", SPRINTS_ENDPOINTS.BOARD(sprintId)),
   create: (projectId: string, body: CreateSprintRequest) =>
-    request<{ sprint: Sprint }>(
-      "POST",
-      SPRINTS_ENDPOINTS.CREATE(projectId),
-      body,
-    ),
+    isMockMode
+      ? sprintsMock.create(projectId, body)
+      : request<{ sprint: Sprint }>(
+          "POST",
+          SPRINTS_ENDPOINTS.CREATE(projectId),
+          body,
+        ),
   update: (sprintId: string, body: UpdateSprintRequest) =>
-    request<{ sprint: Sprint }>(
-      "PATCH",
-      SPRINTS_ENDPOINTS.UPDATE(sprintId),
-      body,
-    ),
+    isMockMode
+      ? sprintsMock.update(sprintId, body)
+      : request<{ sprint: Sprint }>(
+          "PATCH",
+          SPRINTS_ENDPOINTS.UPDATE(sprintId),
+          body,
+        ),
   remove: (sprintId: string) =>
-    request<void>("DELETE", SPRINTS_ENDPOINTS.DELETE(sprintId)),
+    isMockMode
+      ? sprintsMock.remove(sprintId)
+      : request<void>("DELETE", SPRINTS_ENDPOINTS.DELETE(sprintId)),
   start: (sprintId: string, body: StartSprintRequest) =>
-    request<{ sprint: Sprint }>(
-      "POST",
-      SPRINTS_ENDPOINTS.START(sprintId),
-      body,
-    ),
+    isMockMode
+      ? sprintsMock.start(sprintId, body)
+      : request<{ sprint: Sprint }>(
+          "POST",
+          SPRINTS_ENDPOINTS.START(sprintId),
+          body,
+        ),
   complete: (sprintId: string, body: CompleteSprintRequest) =>
-    request<{ sprint: Sprint }>(
-      "POST",
-      SPRINTS_ENDPOINTS.COMPLETE(sprintId),
-      body,
-    ),
+    isMockMode
+      ? sprintsMock.complete(sprintId, body)
+      : request<{ sprint: Sprint }>(
+          "POST",
+          SPRINTS_ENDPOINTS.COMPLETE(sprintId),
+          body,
+        ),
 };

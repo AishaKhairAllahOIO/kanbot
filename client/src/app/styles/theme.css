@@ -54,28 +54,12 @@
   --color-label-teal: var(--label-teal);
   --color-label-cyan: var(--label-cyan);
 
-  /* Typography */
-  --font-heading: "Bricolage Grotesque Variable", system-ui, sans-serif;
-  --font-sans: "Instrument Sans Variable", system-ui, sans-serif;
-  --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
   --tracking-tight: -0.01em;
 
-  --text-title: 1.5rem;
-  --text-title--line-height: 1.875rem;
-  --text-heading: 1.125rem;
-  --text-heading--line-height: 1.5rem;
-  --text-subheading: 0.9375rem;
-  --text-subheading--line-height: 1.25rem;
-  --text-body: 0.875rem;
-  --text-body--line-height: 1.3125rem;
   --text-body-strong: 0.875rem;
   --text-body-strong--line-height: 1.3125rem;
   --text-body-strong--font-weight: 600;
-  --text-small: 0.8125rem;
-  --text-small--line-height: 1.125rem;
   --text-nav: 0.625rem;
-  --text-caption: 0.75rem;
-  --text-caption--line-height: 1rem;
   --text-key: var(--text-caption);
   --text-key--line-height: var(--text-caption--line-height);
 

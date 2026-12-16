@@ -1,4 +1,6 @@
 import { useCallback, useMemo, useSyncExternalStore } from 'react'
+import { favoritesMock } from '@/features/projects/api/favorites.mock'
+import { isMockMode } from '@/shared/api/mockMode'
 
 const STORAGE_KEY = 'kanbot:starred-projects'
 const listeners = new Set<() => void>()
@@ -22,7 +24,7 @@ function parse(value: string): string[] {
   }
 }
 
-function subscribe(listener: () => void) {
+function subscribeStorage(listener: () => void) {
   const onStorage = (event: StorageEvent) => {
     if (event.key === STORAGE_KEY || event.key === null) {
       raw = load()
@@ -37,6 +39,10 @@ function subscribe(listener: () => void) {
   }
 }
 
+function getStorageSnapshot() {
+  return raw
+}
+
 function write(ids: string[]) {
   raw = JSON.stringify(ids)
   try {
@@ -48,11 +54,25 @@ function write(ids: string[]) {
 }
 
 export function useStarredProjects() {
-  const snapshot = useSyncExternalStore(subscribe, () => raw, () => '[]')
+  const mockSnapshot = useSyncExternalStore(
+    favoritesMock.subscribe,
+    favoritesMock.getSnapshot,
+    favoritesMock.getSnapshot,
+  )
+  const storageSnapshot = useSyncExternalStore(
+    subscribeStorage,
+    getStorageSnapshot,
+    () => '[]',
+  )
+  const snapshot = isMockMode ? mockSnapshot : storageSnapshot
   const starredIds = useMemo(() => parse(snapshot), [snapshot])
 
   const isStarred = useCallback((projectId: string) => starredIds.includes(projectId), [starredIds])
   const toggleStar = useCallback((projectId: string) => {
+    if (isMockMode) {
+      favoritesMock.toggle(projectId)
+      return
+    }
     const current = parse(raw)
     write(current.includes(projectId) ? current.filter((id) => id !== projectId) : [...current, projectId])
   }, [])
