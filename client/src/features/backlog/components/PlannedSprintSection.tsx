@@ -27,6 +27,7 @@ interface PlannedSprintSectionProps {
   sprint: Sprint
   filters: BacklogFilters
   filtersActive: boolean
+  filterRevision: string
   onClearFilters: () => void
   isHighlighted?: boolean
   sprints: Sprint[]
@@ -43,6 +44,7 @@ export function PlannedSprintSection({
   sprint,
   filters,
   filtersActive,
+  filterRevision,
   onClearFilters,
   isHighlighted = false,
   sprints,
@@ -58,11 +60,14 @@ export function PlannedSprintSection({
     (state) => state.collapsedSections[sectionKey] ?? true,
   )
   const toggleCollapsed = useUiPreferencesStore((state) => state.toggleCollapsed)
-  const expanded = !isCollapsed
   const [editOpen, setEditOpen] = useState(false)
   const [startOpen, setStartOpen] = useState(false)
   const [deleteOpen, setDeleteOpen] = useState(false)
   const [deleteError, setDeleteError] = useState('')
+  const [filterExpansion, setFilterExpansion] = useState<{
+    key: string;
+    expanded: boolean;
+  } | null>(null)
   const [scrollEdges, setScrollEdges] = useState({ top: false, bottom: false })
   const scrollContainerRef = useRef<HTMLDivElement>(null)
   const scrollContentRef = useRef<HTMLDivElement>(null)
@@ -71,6 +76,13 @@ export function PlannedSprintSection({
   const sprintMutations = useDeleteSprint(projectId)
   const allTodos = todosQuery.data?.todos ?? []
   const todos = allTodos.filter((todo) => matchesBacklogFilters(todo, filters))
+  const hasFilteredResults = filtersActive && todos.length > 0
+  const filterKey = `${filterRevision}:${JSON.stringify(filters)}`
+  const filterExpansionForCurrent =
+    filterExpansion?.key === filterKey ? filterExpansion.expanded : undefined
+  const expanded = hasFilteredResults
+    ? filterExpansionForCurrent ?? true
+    : !isCollapsed
   const itemIds = todos.map((todo) => todo.id)
   const { setNodeRef, isOver } = useDroppable({
     id: `list:${sprint.id}`,
@@ -146,7 +158,13 @@ export function PlannedSprintSection({
       <CollapsibleSectionHeader
         variant="sprint"
         expanded={expanded}
-        onToggle={() => toggleCollapsed(sectionKey, true)}
+        onToggle={() => {
+          if (hasFilteredResults) {
+            setFilterExpansion({ key: filterKey, expanded: !expanded })
+          } else {
+            toggleCollapsed(sectionKey, true);
+          }
+        }}
         actions={
           <>
             {todosQuery.isLoading ? (

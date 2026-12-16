@@ -438,6 +438,7 @@ export function BacklogPage() {
               sprint={sprint}
               filters={{ search, priority, type, label }}
               filtersActive={filtersActive}
+              filterRevision={location.key}
               onClearFilters={clearFilters}
               isHighlighted={highlightedSprintId === sprint.id}
               sprints={sprints}
