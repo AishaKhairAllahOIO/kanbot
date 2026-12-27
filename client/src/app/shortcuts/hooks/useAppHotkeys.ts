@@ -31,14 +31,30 @@ export function useAppHotkeys(registry: ShortcutItem[]) {
       if (item?.enabled) item.run();
     }
 
+    function matchesModifierShortcut(
+      item: ShortcutItem,
+      event: KeyboardEvent,
+    ) {
+      if (item.keys?.length !== 2) return false;
+
+      const [modifier, key] = item.keys;
+      const modifierName = modifier.toLowerCase();
+      const modifierMatches =
+        (modifierName === "ctrl" && (event.ctrlKey || event.metaKey)) ||
+        (modifierName === "shift" && event.shiftKey) ||
+        (modifierName === "alt" && event.altKey) ||
+        (modifierName === "meta" && event.metaKey);
+
+      return (
+        modifierMatches &&
+        key.toLowerCase() === event.key.toLowerCase()
+      );
+    }
+
     function handleKeyDown(event: KeyboardEvent) {
       const currentRegistry = registryRef.current;
-      const modifierShortcut = currentRegistry.find(
-        (item) =>
-          item.keys?.length === 2 &&
-          item.keys[0].toLowerCase() === "ctrl" &&
-          (event.ctrlKey || event.metaKey) &&
-          item.keys[1].toLowerCase() === event.key.toLowerCase(),
+      const modifierShortcut = currentRegistry.find((item) =>
+        matchesModifierShortcut(item, event),
       );
       if (modifierShortcut) {
         event.preventDefault();
@@ -47,21 +63,22 @@ export function useAppHotkeys(registry: ShortcutItem[]) {
         return;
       }
 
+      const pressedKey =
+        event.key === "?" || (event.code === "Slash" && event.shiftKey)
+          ? "?"
+          : event.key;
+
       if (
         event.ctrlKey ||
         event.altKey ||
         event.metaKey ||
+        (event.shiftKey && pressedKey !== "?") ||
         event.isComposing ||
         isEditableTarget(event.target)
       ) {
         resetSequence();
         return;
       }
-
-      const pressedKey =
-        event.key === "?" || (event.code === "Slash" && event.shiftKey)
-          ? "?"
-          : event.key;
 
       if (sequencePrefix !== undefined) {
         const prefix = sequencePrefix;
@@ -82,7 +99,7 @@ export function useAppHotkeys(registry: ShortcutItem[]) {
         (item) =>
           item.keys?.length === 2 &&
           item.keys[0].toLowerCase() !== "ctrl" &&
-          item.keys[0] === pressedKey,
+          item.keys[0].toLowerCase() === pressedKey.toLowerCase(),
       );
       if (sequence) {
         sequencePrefix = sequence.keys?.[0];

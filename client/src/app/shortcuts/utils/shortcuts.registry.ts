@@ -57,7 +57,7 @@ export function createShortcutRegistry(
     {
       id: 'shortcuts-help',
       label: 'Keyboard shortcuts',
-      keys: ['Shift', '?'],
+      keys: ['?'],
       displayKeys: ['Shift', '?'],
       helpGroup: 'General',
       paletteGroup: 'Actions',

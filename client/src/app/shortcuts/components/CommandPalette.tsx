@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { CircleAlert, Search } from "lucide-react";
 import { Button } from "@/shared/components/Button";
 import { EmptyState } from "@/shared/components/EmptyState";
@@ -101,6 +101,20 @@ export function CommandPalette({
         .filter((item): item is PaletteItem => item !== undefined)
         .slice(0, 5)
     : [];
+  const navigationItems = [
+    ...recentItems,
+    ...visibleItems.filter(
+      (item) => !recentItems.some((recentItem) => recentItem.id === item.id),
+    ),
+  ];
+
+  useEffect(() => {
+    if (navigationItems.length === 0) {
+      setActiveIndex(0);
+    } else if (activeIndex >= navigationItems.length) {
+      setActiveIndex(navigationItems.length - 1);
+    }
+  }, [activeIndex, navigationItems.length]);
 
   function runItem(item: PaletteItem) {
     setQuery("");
@@ -137,8 +151,8 @@ export function CommandPalette({
             aria-expanded={visibleItems.length > 0}
             aria-controls="command-palette-list"
             aria-activedescendant={
-              visibleItems[activeIndex]
-                ? `command-${visibleItems[activeIndex].id}`
+              navigationItems[activeIndex]
+                ? `command-${navigationItems[activeIndex].id}`
                 : undefined
             }
             value={query}
@@ -149,15 +163,20 @@ export function CommandPalette({
             onKeyDown={(event) => {
               if (event.key === "ArrowDown") {
                 event.preventDefault();
+                if (navigationItems.length === 0) return;
                 setActiveIndex((index) =>
-                  Math.min(index + 1, visibleItems.length - 1),
+                  Math.min(index + 1, navigationItems.length - 1),
                 );
               } else if (event.key === "ArrowUp") {
                 event.preventDefault();
+                if (navigationItems.length === 0) return;
                 setActiveIndex((index) => Math.max(index - 1, 0));
-              } else if (event.key === "Enter" && visibleItems[activeIndex]) {
+              } else if (
+                event.key === "Enter" &&
+                navigationItems[activeIndex]
+              ) {
                 event.preventDefault();
-                runItem(visibleItems[activeIndex]);
+                runItem(navigationItems[activeIndex]);
               }
             }}
             placeholder="Search…"
@@ -201,6 +220,7 @@ export function CommandPalette({
                   key={`recent-${item.id}`}
                   item={item}
                   query={query}
+                  active={navigationItems[activeIndex]?.id === item.id}
                   onRun={() => runItem(item)}
                 />
               ))}
