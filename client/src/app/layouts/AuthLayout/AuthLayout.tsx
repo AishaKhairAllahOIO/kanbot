@@ -32,7 +32,7 @@ export function AuthLayout() {
       className="app-shell-background flex h-full min-h-0 flex-col items-center justify-center overflow-y-auto px-4 py-8"
     >
       <div className="flex w-full max-w-md flex-col items-center gap-5">
-        <header className="flex w-full items-center justify-center gap-3">
+        <header className="flex w-full items-center justify-center gap-7">
           <KanbotLogo size={145} className="shrink-0" />
 
           <div className="flex min-w-0 flex-col items-start gap-1">

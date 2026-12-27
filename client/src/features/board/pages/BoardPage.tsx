@@ -26,6 +26,8 @@ import { useUiPreferencesStore } from "@/app/stores/uiPreferencesStore";
 import { boardMobileMediaQuery } from "@/shared/designDirectionData";
 import {
   TODO_STATUSES,
+  type Sprint,
+  type SprintBoardResponse,
   type Todo,
   type TodoStatus,
 } from "@/shared/types/api";
@@ -77,7 +79,16 @@ export function BoardPage() {
   const projectsQuery = useProjects();
   const project = projectsQuery.data?.projects.find((item) => item.id === projectId);
   const sprintsQuery = useSprints(projectId);
+  const [completeOpen, setCompleteOpen] = useState(false);
+  const [completionContext, setCompletionContext] = useState<{
+    sprint: Sprint;
+    board: SprintBoardResponse;
+    plannedSprints: Sprint[];
+  } | null>(null);
+  // Keep the completed sprint mounted while its celebration dialog is open.
+  // The active-sprint query may stop returning it immediately after completion.
   const activeSprintId =
+    completionContext?.sprint.id ??
     project?.stats.activeSprint?.id ??
     sprintsQuery.data?.sprints.find((item) => item.status === "active")?.id;
   const boardQuery = useSprintBoard(activeSprintId);
@@ -104,7 +115,6 @@ export function BoardPage() {
 
   const [selectedTodoId, setSelectedTodoId] = useState<string | null>(null);
   const showBurndown = collapsedSections[burndownKey] ?? false;
-  const [completeOpen, setCompleteOpen] = useState(false);
   const [deletingTodo, setDeletingTodo] = useState<Todo>();
   const [deleteError, setDeleteError] = useState("");
   const [activeTodoId, setActiveTodoId] = useState<string | null>(null);
@@ -517,7 +527,7 @@ export function BoardPage() {
 
     return renderPage(
       <section className="flex flex-col gap-5">
-        <div className="theme-card rounded-lg border-s-2 border-s-brand">
+        <div className="theme-card rounded-lg">
           <EmptyState
             title="No active sprint"
             description="Plan a sprint from your backlog, then start it to see it here."
@@ -593,7 +603,10 @@ export function BoardPage() {
           onToggleBurndown={() => toggleCollapsed(burndownKey)}
           onPrefetchBurndown={prefetchBurndownChart}
           onSummarize={() => setAiPlanningTab("summarize")}
-          onComplete={() => setCompleteOpen(true)}
+          onComplete={() => {
+            setCompletionContext({ sprint, board, plannedSprints });
+            setCompleteOpen(true);
+          }}
         />
         <BoardProgress columns={board.columns} />
       </div>
@@ -721,13 +734,16 @@ export function BoardPage() {
           onOpenChange={(open) => !open && setSelectedTodoId(null)}
         />
       )}
-      {completeOpen && (
+      {completeOpen && completionContext && (
         <CompleteSprintDialog
           open
-          sprint={sprint}
-          board={board}
-          plannedSprints={plannedSprints}
-          onOpenChange={setCompleteOpen}
+          sprint={completionContext.sprint}
+          board={completionContext.board}
+          plannedSprints={completionContext.plannedSprints}
+          onOpenChange={(nextOpen) => {
+            setCompleteOpen(nextOpen);
+            if (!nextOpen) setCompletionContext(null);
+          }}
         />
       )}
       <Modal

@@ -121,26 +121,26 @@ export function Sidebar({ collapsed }: { collapsed: boolean }) {
         id="kanbot-sidebar"
         aria-label="Main sidebar"
         data-collapsed={collapsed}
-className="app-sidebar app-glass-surface hidden h-full min-h-0 shrink-0 flex-col overflow-hidden transition-[width] duration-300 ease-[var(--ease)] xl:flex xl:rounded-lg xl:w-[var(--sidebar-current)]"
+        className="app-sidebar app-glass-surface hidden h-full min-h-0 shrink-0 flex-col overflow-hidden transition-[width] duration-300 ease-[var(--ease)] xl:flex xl:rounded-lg xl:w-[var(--sidebar-current)]"
       >
-<Link
-  to={paths.projects}
-  aria-label="Kanbot projects"
-  className="mx-2 mt-3 flex min-h-20 w-[calc(100%-1rem)] items-center justify-center gap-2 rounded-md px-1 py-2 text-ink"
->
-  <KanbotLogo size={82} className="shrink-0" />
+      <Link
+        to={paths.projects}
+        aria-label="Kanbot projects"
+        className="mx-2 mt-3 flex min-h-20 w-[calc(100%-1rem)] items-center justify-center gap-4 rounded-md px-1 py-2 text-ink"
+      >
+        <KanbotLogo size={82} className="shrink-0" />
 
-  <span className="flex min-w-0 flex-col">
-    <span
-      className="whitespace-nowrap font-heading text-[1.15rem] font-extrabold leading-tight tracking-tight"
-      style={{
-        background:
-          'linear-gradient(115deg, var(--brand) 0%, var(--brand-mid) 52%, var(--brand-active) 100%)',
-        WebkitBackgroundClip: 'text',
-        backgroundClip: 'text',
-        color: 'transparent',
-      }}
-    >
+        <span className="flex min-w-0 flex-col">
+          <span
+            className="whitespace-nowrap font-heading text-[1.15rem] font-extrabold leading-tight tracking-tight"
+            style={{
+              background:
+                'linear-gradient(115deg, var(--brand) 0%, var(--brand-mid) 52%, var(--brand-active) 100%)',
+              WebkitBackgroundClip: 'text',
+              backgroundClip: 'text',
+              color: 'transparent',
+            }}
+          >
       Kanbot
     </span>
 
