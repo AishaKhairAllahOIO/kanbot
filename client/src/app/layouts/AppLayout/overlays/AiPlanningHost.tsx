@@ -47,28 +47,32 @@ export function AiPlanningHost({
   const consumeAssistantPrompt = useLayoutStore(
     (state) => state.consumeAssistantPrompt,
   );
+  const handlePanelOpenChange = useCallback(
+    (open: boolean) => {
+      if (!open) setAiPlanningTab(null);
+    },
+    [setAiPlanningTab],
+  );
   const isBacklogPage = location.pathname.endsWith("/backlog");
   const isBoardPage = location.pathname.endsWith("/board");
   const viewBacklog = useCallback(
     (todoIds?: string[], sprintId?: string) => {
-      setAiPlanningTab(null);
       navigate(`/projects/${projectId}/backlog`, {
         state: todoIds || sprintId
           ? { highlightTodoIds: todoIds, highlightSprintId: sprintId }
           : null,
       });
     },
-    [navigate, projectId, setAiPlanningTab],
+    [navigate, projectId],
   );
   const viewSprint = useCallback(
     (sprintId: string) => {
       setSelectedHistorySprintId(sprintId);
-      setAiPlanningTab(null);
       navigate(`/projects/${projectId}/sprints`, {
         state: { focusSprintSummary: true },
       });
     },
-    [navigate, projectId, setAiPlanningTab, setSelectedHistorySprintId],
+    [navigate, projectId, setSelectedHistorySprintId],
   );
 
   return (
@@ -89,11 +93,8 @@ export function AiPlanningHost({
             onPromptSent={consumeAssistantPrompt}
             onViewBacklog={viewBacklog}
             onViewSprint={viewSprint}
-            onOpenChange={(open) => {
-              if (!open) setAiPlanningTab(null);
-            }}
+            onOpenChange={handlePanelOpenChange}
             onOpenTodo={(todoId) => {
-              setAiPlanningTab(null);
               onOpenTodo(todoId);
             }}
           />

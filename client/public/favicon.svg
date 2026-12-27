@@ -1,1 +1,143 @@
-<svg width="512" height="512" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg"><g><g><g clip-path="url(#clip1)"><path transform="matrix(1 0 0 1 0 0)" d="M112 0L400 0C429.704 0 458.192 11.8 479.196 32.804C500.2 53.808 512 82.296 512 112L512 112L512 400C512 429.704 500.2 458.192 479.196 479.196C458.192 500.2 429.704 512 400 512L400 512L112 512C82.296 512 53.808 500.2 32.804 479.196C11.8 458.192 0 429.704 0 400L0 400L0 112C0 82.296 11.8 53.808 32.804 32.804C53.808 11.8 82.296 0 112 0L112 0Z" fill="#4F46E5"/></g><g clip-path="url(#clip1)"><path transform="matrix(1 0 0 1 248 100)" d="M8 0L8 0C12.418 0 16 3.582 16 8L16 8L16 52C16 56.418 12.418 60 8 60L8 60L8 60C3.582 60 0 56.418 0 52L0 52L0 8C0 3.582 3.582 0 8 0L8 0Z" fill="#FFFFFF"/></g><g clip-path="url(#clip1)"><path transform="matrix(1 0 0 1 230 68)" d="M52 26C52 40.359 40.359 52 26 52C11.641 52 0 40.359 0 26C0 11.641 11.641 0 26 0C40.359 0 52 11.641 52 26" fill="#22C55E"/></g><g clip-path="url(#clip1)"><path transform="matrix(1 0 0 1 78 232)" d="M16 0L28 0C36.837 0 44 7.163 44 16L44 16L44 72C44 80.837 36.837 88 28 88L28 88L16 88C7.163 88 0 80.837 0 72L0 72L0 16C0 7.163 7.163 0 16 0L16 0Z" fill="#FFFFFF"/></g><g clip-path="url(#clip1)"><path transform="matrix(1 0 0 1 390 232)" d="M16 0L28 0C36.837 0 44 7.163 44 16L44 16L44 72C44 80.837 36.837 88 28 88L28 88L16 88C7.163 88 0 80.837 0 72L0 72L0 16C0 7.163 7.163 0 16 0L16 0Z" fill="#FFFFFF"/></g><g clip-path="url(#clip1)"><path transform="matrix(1 0 0 1 104 148)" d="M68 0L236 0C254.035 0 271.331 7.164 284.083 19.917C296.836 32.669 304 49.965 304 68L304 68L304 184C304 202.035 296.836 219.331 284.083 232.083C271.331 244.836 254.035 252 236 252L236 252L68 252C49.965 252 32.669 244.836 19.917 232.083C7.164 219.331 0 202.035 0 184L0 184L0 68C0 49.965 7.164 32.669 19.917 19.917C32.669 7.164 49.965 0 68 0L68 0Z" fill="#FFFFFF"/></g><g clip-path="url(#clip1)"><path transform="matrix(1 0 0 1 144 190)" d="M40 0L184 0C194.609 0 204.783 4.214 212.284 11.716C219.786 19.217 224 29.391 224 40L224 40L224 128C224 138.609 219.786 148.783 212.284 156.284C204.783 163.786 194.609 168 184 168L184 168L40 168C29.391 168 19.217 163.786 11.716 156.284C4.214 148.783 0 138.609 0 128L0 128L0 40C0 29.391 4.214 19.217 11.716 11.716C19.217 4.214 29.391 0 40 0L40 0Z" fill="#4F46E5"/></g><g clip-path="url(#clip1)"><path transform="matrix(1 0 0 1 176 220)" d="M12 0L28 0C34.627 0 40 5.373 40 12L40 12L40 96C40 102.627 34.627 108 28 108L28 108L12 108C5.373 108 0 102.627 0 96L0 96L0 12C0 5.373 5.373 0 12 0L12 0Z" fill="#FFFFFF"/></g><g clip-path="url(#clip1)"><path transform="matrix(1 0 0 1 236 220)" d="M12 0L28 0C34.627 0 40 5.373 40 12L40 12L40 64C40 70.627 34.627 76 28 76L28 76L12 76C5.373 76 0 70.627 0 64L0 64L0 12C0 5.373 5.373 0 12 0L12 0Z" fill="#FFFFFF"/></g><g clip-path="url(#clip1)"><path transform="matrix(1 0 0 1 296 220)" d="M12 0L28 0C34.627 0 40 5.373 40 12L40 12L40 34C40 40.627 34.627 46 28 46L28 46L12 46C5.373 46 0 40.627 0 34L0 34L0 12C0 5.373 5.373 0 12 0L12 0Z" fill="#22C55E"/></g></g></g><defs><clipPath id="clip1"><path d="M0 0L512 0L512 512L0 512Z"/></clipPath></defs></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Kanbot favicon">
+  <style>
+    :root {
+      --kb-brand: #7656bd;
+      --kb-light: #9e84d6;
+      --kb-dark: #5c4296;
+      --kb-ink: #1e1633;
+      --kb-orbit: #bfb0e6;
+      --kb-visor-top: #32274f;
+      --kb-visor-bot: #1f1736;
+      --kb-face: #ede6fc;
+      --kb-surface: #ffffff;
+      --kb-soft: #ede7fa;
+      --kb-signal: #22c55e;
+      --kb-gold: #f5b942;
+      --kb-gold-light: #ffe08a;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --kb-brand: #8b8ff8;
+        --kb-light: #b6b8ff;
+        --kb-dark: #6366f1;
+        --kb-ink: #0f0d1d;
+        --kb-orbit: #c7c9ff;
+        --kb-visor-top: #232042;
+        --kb-visor-bot: #141229;
+        --kb-face: #f4f3ff;
+        --kb-surface: #1e1b3a;
+        --kb-soft: #26224a;
+        --kb-signal: #4ade80;
+        --kb-gold: #ffd166;
+        --kb-gold-light: #fff0b8;
+      }
+    }
+  </style>
+
+  <defs>
+    <linearGradient id="shellGrad" x1="0" y1="0" x2="0.8" y2="1">
+      <stop offset="0%" stop-color="var(--kb-light)" />
+      <stop offset="55%" stop-color="var(--kb-brand)" />
+      <stop offset="100%" stop-color="var(--kb-dark)" />
+    </linearGradient>
+
+    <linearGradient id="visorGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="var(--kb-visor-top)" />
+      <stop offset="100%" stop-color="var(--kb-visor-bot)" />
+    </linearGradient>
+
+    <linearGradient id="goldStarGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="var(--kb-gold-light)" />
+      <stop offset="100%" stop-color="var(--kb-gold)" />
+    </linearGradient>
+
+    <clipPath id="clipBackOrbit">
+      <rect x="-80" y="-80" width="520" height="204" />
+    </clipPath>
+
+    <clipPath id="clipFrontOrbit">
+      <rect x="-80" y="124" width="520" height="220" />
+    </clipPath>
+
+    
+    <path id="orbitMaster" d="M 170 124 m -142, 0 a 142,48 -18 1,0 284,0 a 142,48 -18 1,0 -284,0" />
+
+    
+    <mask id="orbitCutout">
+      <rect x="-120" y="-120" width="600" height="500" fill="#ffffff" />
+      <circle cx="20" cy="166" r="13" fill="#000000" />
+      <circle cx="78" cy="189" r="28" fill="#000000" />
+      <circle cx="255" cy="55" r="28" fill="#000000" />
+      <circle cx="322" cy="92" r="14" fill="#000000" />
+    </mask>
+  </defs>
+
+  <g transform="translate(256, 256) scale(1.52) translate(-171, -124)">
+    
+    <use href="#orbitMaster" clip-path="url(#clipBackOrbit)" mask="url(#orbitCutout)" fill="none" stroke="var(--kb-orbit)" stroke-width="5.6" stroke-linecap="round" />
+
+    
+    <g>
+      <path d="M152 67 C153 56 187 56 188 67 Z" fill="var(--kb-dark)" stroke="var(--kb-ink)" stroke-width="3.2" stroke-linejoin="round" />
+      <line x1="170" y1="58" x2="170" y2="42" stroke="var(--kb-dark)" stroke-width="5.5" stroke-linecap="round" />
+      <circle cx="170" cy="34" r="10.5" fill="url(#shellGrad)" stroke="var(--kb-ink)" stroke-width="3.2" />
+      <circle cx="166.5" cy="30.5" r="2.6" fill="#ffffff" opacity="0.55" />
+
+      <rect x="84" y="99" width="20" height="44" rx="10" fill="var(--kb-dark)" stroke="var(--kb-ink)" stroke-width="3.4" />
+      <rect x="236" y="99" width="20" height="44" rx="10" fill="var(--kb-dark)" stroke="var(--kb-ink)" stroke-width="3.4" />
+
+      <path d="M100 122 C100 80 126 65 170 65 C214 65 240 80 240 122 C240 160 212 173 170 173 C128 173 100 160 100 122 Z" fill="url(#shellGrad)" stroke="var(--kb-ink)" stroke-width="3.8" />
+      <path d="M122 86 C131 78 140 76 149 76" fill="none" stroke="#ffffff" stroke-width="5.5" stroke-linecap="round" opacity="0.32" />
+
+      <rect x="115" y="87" width="110" height="68" rx="25" fill="url(#visorGrad)" stroke="var(--kb-ink)" stroke-width="3.4" />
+
+      <g fill="none" stroke="var(--kb-face)" stroke-width="5.6" stroke-linecap="round">
+        <path d="M130 118 C134 106 151 106 155 118" />
+        <path d="M185 118 C189 106 206 106 210 118" />
+      </g>
+      <path d="M152 130 C159 146 181 146 188 130 C177 134 163 134 152 130 Z" fill="var(--kb-face)" opacity="0.92" />
+    </g>
+
+    
+    <use href="#orbitMaster" clip-path="url(#clipFrontOrbit)" mask="url(#orbitCutout)" fill="none" stroke="var(--kb-orbit)" stroke-width="5.6" stroke-linecap="round" />
+
+    
+    <g transform="translate(20, 166)">
+      <path d="M0 -11 C1.8 -3.3 3.3 -1.8 11 0 C3.3 1.8 1.8 3.3 0 11 C-1.8 3.3 -3.3 1.8 -11 0 C-3.3 -1.8 -1.8 -3.3 0 -11 Z" fill="url(#goldStarGrad)" stroke="var(--kb-ink)" stroke-width="2" stroke-linejoin="round" />
+    </g>
+
+    
+    <g transform="translate(78, 189)">
+      <g transform="translate(-26, -20)">
+        <path d="M4 10 C4 6.5 6.8 4 10.2 4 H21 L26 10 H43 C46.2 10 48.5 12.2 48.5 15.2 V34 H4 Z" fill="var(--kb-dark)" stroke="var(--kb-ink)" stroke-width="2.6" stroke-linejoin="round" />
+        <rect x="10" y="13" width="26" height="14" rx="3" fill="var(--kb-surface)" stroke="var(--kb-ink)" stroke-width="2" />
+        <path d="M2 21 L44 18 L51 39 C51.6 41.2 50 43.5 47.6 43.5 H7.5 C5 43.5 3.2 41.4 3.6 39 Z" fill="var(--kb-light)" stroke="var(--kb-ink)" stroke-width="2.6" stroke-linejoin="round" />
+      </g>
+    </g>
+
+    
+    <g transform="translate(255, 55)">
+      <g transform="translate(-22, -26)">
+        <rect x="0" y="0" width="44" height="52" rx="9" fill="var(--kb-soft)" stroke="var(--kb-ink)" stroke-width="2.6" />
+        <circle cx="11" cy="13" r="2.3" fill="var(--kb-brand)" />
+        <rect x="17" y="11.2" width="19" height="3.6" rx="1.8" fill="var(--kb-brand)" />
+        <circle cx="11" cy="22" r="2.3" fill="var(--kb-brand)" />
+        <rect x="17" y="20.2" width="19" height="3.6" rx="1.8" fill="var(--kb-brand)" />
+        <circle cx="11" cy="31" r="2.3" fill="var(--kb-brand)" />
+        <rect x="17" y="29.2" width="16" height="3.6" rx="1.8" fill="var(--kb-brand)" />
+        <circle cx="11" cy="40" r="2.3" fill="var(--kb-brand)" />
+        <rect x="17" y="38.2" width="13" height="3.6" rx="1.8" fill="var(--kb-brand)" />
+        <g transform="translate(33, 36)">
+          <circle cx="11.5" cy="11.5" r="11.5" fill="var(--kb-signal)" stroke="var(--kb-ink)" stroke-width="2.2" />
+          <path d="M6.8 11.8 L10 15 L16.6 8.2" fill="none" stroke="#ffffff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" />
+        </g>
+      </g>
+    </g>
+
+    
+    <g transform="translate(322, 92)">
+      <path d="M0 -12.5 C2 -3.8 3.8 -2 12.5 0 C3.8 2 2 3.8 0 12.5 C-2 3.8 -3.8 2 -12.5 0 C-3.8 -2 -2 -3.8 0 -12.5 Z" fill="url(#goldStarGrad)" stroke="var(--kb-ink)" stroke-width="2.1" stroke-linejoin="round" />
+    </g>
+  </g>
+</svg>

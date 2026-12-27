@@ -32,6 +32,10 @@
   --color-info: var(--info);
   --color-star: var(--star);
   --color-overlay: var(--overlay);
+  --color-on-status: var(--on-status);
+  --color-glass: var(--glass-surface);
+  --color-glass-line: var(--glass-border);
+  --color-glass-hover: var(--glass-hover);
   --color-status-todo: var(--status-todo);
   --color-status-in-progress: var(--status-in-progress);
   --color-status-in-review: var(--status-in-review);
@@ -67,6 +71,7 @@
   --spacing-card: 10rem;
   --spacing-topbar: var(--topbar-height);
   --spacing-bottom-nav: var(--bottom-nav-height);
+  --spacing-shell: var(--layout-shell-inset);
   --container-sidebar: var(--sidebar-width);
   --container-dialog-confirm: 26.25rem;
   --container-dialog-form: 32.5rem;
@@ -128,10 +133,12 @@
 }
 
 @utility theme-card {
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  background-color: var(--surface);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-lg);
+  background: var(--glass-surface);
   box-shadow: var(--elevation-card);
+  -webkit-backdrop-filter: blur(var(--blur-shell));
+  backdrop-filter: blur(var(--blur-shell));
 }
 
 @utility theme-card-interactive {
@@ -143,6 +150,26 @@
   &:hover {
     border-color: var(--border-strong);
     box-shadow: var(--elevation-pop);
+  }
+}
+
+@utility app-glass-surface {
+  border: 1px solid var(--glass-border);
+  background: var(--glass-surface);
+  box-shadow: var(--elevation-card);
+  -webkit-backdrop-filter: blur(var(--blur-shell));
+  backdrop-filter: blur(var(--blur-shell));
+}
+
+@utility app-glass-control {
+  border: 1px solid var(--glass-border);
+  background: var(--glass-surface);
+  box-shadow: var(--elevation-card);
+  -webkit-backdrop-filter: blur(var(--blur-shell));
+  backdrop-filter: blur(var(--blur-shell));
+
+  &:hover {
+    background: var(--glass-hover);
   }
 }
 
@@ -230,6 +257,18 @@
     box-shadow: none;
   }
 
+  input[type='search']:focus {
+    border-color: var(--brand);
+    outline: 2px solid var(--brand);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--brand) 20%, transparent);
+  }
+
+  .app-layout-main input[type='search']:focus {
+    outline-offset: -2px;
+    box-shadow: none;
+  }
+
   input[type='checkbox']:focus {
     outline: none;
     box-shadow: none;
@@ -263,6 +302,89 @@
    Components (inside a layer so Tailwind utilities can still override them)
    ========================================================================== */
 @layer components {
+  .app-shell-background,
+  .workspace-background-surface {
+    --workspace-background-tint: color-mix(in srgb, var(--canvas) 66%, transparent);
+    background-color: var(--canvas);
+    background-image:
+      linear-gradient(var(--workspace-background-tint), var(--workspace-background-tint)),
+      var(--workspace-background-image, none);
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: cover;
+  }
+
+  :root[data-theme='dark'] .app-shell-background,
+  :root[data-theme='dark'] .workspace-background-surface {
+    --workspace-background-tint: color-mix(in srgb, var(--canvas) 72%, transparent);
+  }
+
+  .project-card {
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-lg);
+    background: var(--glass-surface);
+    box-shadow: 0 8px 22px rgb(48 35 57 / 0.09);
+    -webkit-backdrop-filter: blur(18px);
+    backdrop-filter: blur(18px);
+  }
+
+  .project-card:hover {
+    border-color: color-mix(in srgb, var(--brand) 22%, var(--border));
+    box-shadow: var(--elevation-pop);
+    background: var(--glass-surface);
+    -webkit-backdrop-filter: blur(var(--blur-shell));
+    backdrop-filter: blur(var(--blur-shell));
+    transform: translateY(-1px);
+  }
+
+  :root[data-theme='dark'] .project-card {
+    background: var(--glass-surface);
+    border-color: var(--glass-border);
+    box-shadow: var(--elevation-card);
+  }
+
+  .projects-page-content {
+    width: 100%;
+    max-width: 110rem;
+    margin-inline: auto;
+  }
+
+  .new-project-card {
+    transition: border-color var(--dur-base) var(--ease), background-color var(--dur-base) var(--ease), transform var(--dur-base) var(--ease);
+  }
+
+  .new-project-card:hover {
+    transform: translateY(-1px);
+  }
+
+  .project-card button,
+  .board-card button {
+    border-radius: var(--radius-md);
+    transition:
+      color var(--dur-fast) var(--ease),
+      background-color var(--dur-fast) var(--ease),
+      border-color var(--dur-fast) var(--ease),
+      box-shadow var(--dur-fast) var(--ease),
+      transform var(--dur-fast) var(--ease);
+  }
+
+  .project-card button:hover:not(:disabled),
+  .board-card button:hover:not(:disabled) {
+    background: var(--glass-hover);
+  }
+
+  .project-card button > svg,
+  .board-card button > svg,
+  .app-glass-control + kbd,
+  .group:hover label > svg {
+    transition: transform var(--dur-fast) var(--ease);
+  }
+
+  .project-card button:hover:not(:disabled) > svg,
+  .board-card button:hover:not(:disabled) > svg {
+    transform: scale(1.06);
+  }
+
   .app-topbar .topbar-action {
     transition:
       color var(--dur-fast) var(--ease),
@@ -288,6 +410,24 @@
     outline-offset: 2px;
   }
 
+  #kanbot-sidebar nav a,
+  #kanbot-sidebar nav button {
+    transition:
+      color var(--dur-fast) var(--ease),
+      background-color var(--dur-fast) var(--ease),
+      box-shadow var(--dur-fast) var(--ease);
+  }
+
+  #kanbot-sidebar nav a > svg,
+  #kanbot-sidebar nav button > svg {
+    transition: transform var(--dur-fast) var(--ease);
+  }
+
+  #kanbot-sidebar nav a:hover > svg,
+  #kanbot-sidebar nav button:hover:not(:disabled) > svg {
+    transform: scale(1.06);
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .app-topbar .topbar-action > svg {
       transition: none;
@@ -308,6 +448,12 @@
       border-color var(--dur-fast) var(--ease),
       box-shadow var(--dur-fast) var(--ease),
       opacity var(--dur-fast) var(--ease);
+  }
+
+  .board-card:hover {
+    border-color: var(--border-strong);
+    background: var(--glass-surface);
+    box-shadow: var(--elevation-pop);
   }
 
   .board-card[data-dragging='true'] {
@@ -411,16 +557,6 @@
 
   .sidebar-scroll-cue-blur-bottom {
     transform: rotate(180deg);
-  }
-
-  .page-gutter {
-    padding-inline: calc(var(--spacing) * 4);
-  }
-
-  @media (min-width: 48rem) {
-    .page-gutter {
-      padding-inline: calc(var(--spacing) * 8);
-    }
   }
 
   .dialog-panel {
@@ -544,5 +680,100 @@
     to {
       opacity: 1;
     }
+  }
+}
+
+.star-burst {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 20;
+}
+
+.star-burst span {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: var(--color-star);
+  box-shadow: 0 0 5px var(--color-star);
+  opacity: 0;
+  animation: star-particle-burst 550ms ease-out forwards;
+}
+
+.star-burst span:nth-child(1) {
+  --spark-x: 0px;
+  --spark-y: -19px;
+}
+
+.star-burst span:nth-child(2) {
+  --spark-x: 14px;
+  --spark-y: -14px;
+}
+
+.star-burst span:nth-child(3) {
+  --spark-x: 20px;
+  --spark-y: 0px;
+}
+
+.star-burst span:nth-child(4) {
+  --spark-x: 14px;
+  --spark-y: 14px;
+}
+
+.star-burst span:nth-child(5) {
+  --spark-x: 0px;
+  --spark-y: 19px;
+}
+
+.star-burst span:nth-child(6) {
+  --spark-x: -14px;
+  --spark-y: 14px;
+}
+
+.star-burst span:nth-child(7) {
+  --spark-x: -20px;
+  --spark-y: 0px;
+}
+
+.star-burst span:nth-child(8) {
+  --spark-x: -14px;
+  --spark-y: -14px;
+}
+
+.star-burst span:nth-child(even) {
+  width: 2px;
+  height: 5px;
+  border-radius: 2px;
+}
+
+@keyframes star-particle-burst {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.3);
+  }
+
+  20% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.2);
+  }
+
+  100% {
+    opacity: 0;
+    transform:
+      translate(
+        calc(-50% + var(--spark-x)),
+        calc(-50% + var(--spark-y))
+      )
+      scale(0.2);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .star-burst span {
+    animation: none;
+    opacity: 0;
   }
 }

@@ -59,7 +59,7 @@ export function DatePickerInput({
           aria-invalid={invalid || undefined}
           aria-describedby={describedBy ?? (invalid ? `${id}-error` : undefined)}
           aria-haspopup="dialog"
-          className={`flex min-h-9 w-full items-center gap-2 rounded-sm border bg-surface px-3 text-start text-body transition-[border-color,box-shadow] duration-fast hover:border-brand/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:cursor-not-allowed disabled:bg-sunken disabled:text-muted ${
+          className={`flex min-h-9 w-full items-center gap-2 rounded-md border bg-surface px-3 text-start text-body transition-[border-color,box-shadow] duration-fast hover:border-brand/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:cursor-not-allowed disabled:bg-sunken disabled:text-muted ${
             invalid ? 'border-danger' : 'border-line-strong'
           }`}
         >

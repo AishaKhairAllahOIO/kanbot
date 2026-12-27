@@ -32,7 +32,7 @@ export function ColorSwatches({ label, palette, selectedId, onSelect }: ColorSwa
             style={{ backgroundColor: color.text, borderColor: color.border }}
           >
             {isSelected && (
-              <Check aria-hidden="true" className="size-3.5 text-white" strokeWidth={3} />
+              <Check aria-hidden="true" className="size-3.5 text-on-status" strokeWidth={3} />
             )}
           </button>
         )

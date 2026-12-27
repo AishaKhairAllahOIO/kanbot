@@ -64,7 +64,7 @@ export function SprintsPage() {
           ? <span role="status" aria-label="Loading sprint summary"><Skeleton className="h-4 w-20" /></span>
           : <span className="shrink-0">{sprints.length} {sprints.length === 1 ? 'sprint' : 'sprints'}</span>}
       />
-      <main className="page-gutter py-4 pb-8">
+      <main className="pb-8">
         {sprintsQuery.isLoading ? (
           <SprintHistorySkeleton />
         ) : sprintsQuery.isError ? (
@@ -77,7 +77,7 @@ export function SprintsPage() {
         ) : sprints.length === 0 ? (
           <SprintHistoryEmptyState projectId={projectId} />
         ) : (
-          <div className="grid gap-5 lg:grid-cols-[1fr_1.5fr] lg:items-start">
+          <div className="grid min-w-0 gap-4">
             <SprintListPanel
               sprints={orderedSprints}
               selectedSprintId={selectedSprint?.id ?? null}
@@ -102,7 +102,7 @@ function SprintHistoryEmptyState({ projectId }: { projectId: string }) {
     <section className="theme-card relative isolate overflow-hidden rounded-lg border border-line bg-surface px-5 py-8 sm:px-8 sm:py-10">
       <div className="mx-auto grid max-w-5xl gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(18rem,0.9fr)] lg:items-center lg:gap-12">
         <div className="grid justify-items-center text-center lg:justify-items-start lg:text-start">
-          <span className="mb-4 grid size-14 place-content-center rounded-2xl bg-brand-soft text-brand-ink shadow-card">
+          <span className="mb-4 grid size-14 place-content-center rounded-lg bg-brand-soft text-brand-ink shadow-card">
             <CalendarDays aria-hidden="true" className="size-7" />
           </span>
           <h2 className="font-heading text-heading font-semibold tracking-tight text-ink sm:text-[1.65rem]">
@@ -175,21 +175,34 @@ function TimelineStep({
 
 function SprintHistorySkeleton() {
   return (
-    <div className="grid gap-5 lg:grid-cols-[1fr_1.5fr]" role="status" aria-label="Loading sprints">
-      <aside className="grid content-start gap-2">
-        {Array.from({ length: 4 }, (_, index) => (
-          <div key={index} className="theme-card grid gap-2 p-3.5">
-            <div className="flex items-center justify-between gap-2">
-              <Skeleton className="h-4 w-28" />
-              <Skeleton className="h-5 w-16 rounded-full" />
-            </div>
-            <div className="flex items-center justify-between gap-2">
-              <Skeleton className="h-3 w-24" />
-              <Skeleton className="h-5 w-20 rounded-full" />
-            </div>
-            <Skeleton className="h-1 w-full rounded-full" />
+    <div className="grid gap-4" role="status" aria-label="Loading sprints">
+      <aside className="theme-card grid min-w-0 content-start gap-3 rounded-md border border-line p-3 sm:p-4">
+        <div className="flex items-center justify-between gap-3 px-1">
+          <div className="grid gap-2">
+            <Skeleton className="h-5 w-24" />
+            <Skeleton className="h-3 w-40" />
           </div>
-        ))}
+          <div className="flex items-center gap-2">
+            <Skeleton className="h-5 w-10 rounded-full" />
+            <Skeleton className="size-8 rounded-md" />
+            <Skeleton className="size-8 rounded-md" />
+          </div>
+        </div>
+        <div className="grid gap-3 rounded-md border border-brand-soft-line bg-brand-soft/25 p-3.5">
+          <div className="flex items-center justify-between gap-2">
+            <div className="grid gap-2">
+              <Skeleton className="h-4 w-28" />
+              <Skeleton className="h-3 w-24" />
+            </div>
+            <Skeleton className="h-5 w-20 rounded-full" />
+          </div>
+          <div className="grid grid-cols-3 gap-2 border-t border-brand-soft-line/60 pt-3">
+            <Skeleton className="h-8 w-16" />
+            <Skeleton className="h-8 w-16" />
+            <Skeleton className="h-8 w-16 justify-self-end" />
+          </div>
+          <Skeleton className="h-1 w-full rounded-full" />
+        </div>
       </aside>
       <section className="theme-card grid content-start gap-4 p-4 sm:p-5">
         <div className="grid gap-2 border-b border-line pb-4">

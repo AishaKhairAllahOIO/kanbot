@@ -1,19 +1,31 @@
+
 import { Moon, Sun } from 'lucide-react'
 import { useTheme } from '@/app/providers/theme'
 
 export function ThemeToggle() {
-  const { theme, toggleTheme } = useTheme()
+  const { theme, setTheme } = useTheme()
+
+  const isDark = theme === 'dark'
 
   return (
     <button
       type="button"
-      onClick={toggleTheme}
-      aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`}
-      className="topbar-action grid size-9 shrink-0 place-content-center rounded-sm p-2 text-muted hover:bg-sunken hover:text-brand-ink"
+      aria-label={`Switch to ${isDark ? 'light' : 'dark'} mode`}
+      aria-pressed={isDark}
+      onClick={() => setTheme(isDark ? 'light' : 'dark')}
+      className="topbar-action grid size-10 shrink-0 place-content-center rounded-md border border-glass-line bg-glass text-muted shadow-sm transition-colors duration-200 hover:bg-glass-hover hover:text-brand-ink"
     >
-      {theme === 'dark'
-        ? <Sun aria-hidden="true" className="size-4" />
-        : <Moon aria-hidden="true" className="size-4" />}
+      {isDark ? (
+        <Moon
+          aria-hidden="true"
+          className="size-4 text-brand-ink"
+        />
+      ) : (
+        <Sun
+          aria-hidden="true"
+          className="size-4 text-brand-ink"
+        />
+      )}
     </button>
   )
 }

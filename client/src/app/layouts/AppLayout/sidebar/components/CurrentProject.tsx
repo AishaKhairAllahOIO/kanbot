@@ -1,5 +1,6 @@
+
 import { useId } from "react";
-import { FolderKanban, Star } from "lucide-react";
+import { FolderKanban } from "lucide-react";
 import { useParams } from "react-router";
 import { useCurrentProject } from "../../shared/hooks/useCurrentProject";
 import { useProjectNavItems } from "../../shared/hooks/useProjectNavItems";
@@ -7,19 +8,22 @@ import { useStarredProjects } from "../hooks/useStarredProjects";
 import { CollapseButton } from "./CollapseButton";
 import { SidebarNavItem } from "./SidebarNavItem";
 import { useLayoutStore } from "../../shared/store/layoutStore";
+import { StarToggleButton } from "@/shared/components/StarToggleButton";
 
 export function CurrentProject() {
   const headingId = useId();
   const listId = useId();
   const { projectId } = useParams();
+
   const { project } = useCurrentProject();
   const { isStarred, toggleStar } = useStarredProjects();
   const items = useProjectNavItems(projectId);
+
   const open = useLayoutStore((state) => state.isCurrentProjectOpen);
   const toggleOpen = useLayoutStore((state) => state.toggleCurrentProject);
 
   const starred = project ? isStarred(project.id) : false;
-  const name = project ? ` ${project.name}` : "No project selected";
+  const name = project ? project.name : "No project selected";
 
   return (
     <section
@@ -28,38 +32,38 @@ export function CurrentProject() {
     >
       <h2
         id={headingId}
-        className="px-3 pb-1 text-caption font-medium uppercase tracking-wide text-subtle"
+        className="px-3 pb-1 text-caption font-semibold uppercase tracking-wide text-brand-ink"
       >
         Current project
       </h2>
+
       <div className="flex min-w-0 items-center gap-1">
         <div className="ms-[var(--sidebar-section-indent)] flex min-h-10 min-w-0 flex-1 items-center gap-3 rounded-sm px-3">
           {project ? (
-            <button
-              type="button"
-              aria-pressed={starred}
-              aria-label={starred ? "Unstar project" : "Star project"}
-              onClick={() => toggleStar(project.id)}
-              className="-m-2 grid size-8 shrink-0 place-content-center rounded-sm hover:bg-sunken"
-            >
-              <Star
-                aria-hidden="true"
-                className={`size-4 ${starred ? "fill-star text-star" : "text-muted hover:text-star"}`}
-              />
-            </button>
+            <StarToggleButton
+              isStarred={starred}
+              onToggle={() => toggleStar(project.id)}
+              itemName={project.name}
+              iconClassName="size-4"
+              className="-m-2 size-8 rounded-sm hover:bg-sunken"
+            />
           ) : (
             <FolderKanban
               aria-hidden="true"
-              className="size-4 shrink-0 text-muted"
+              className="size-4 shrink-0 text-brand-ink"
             />
           )}
+
           <span
             title={name}
-            className={`min-w-0 truncate text-body font-semibold ${project ? "text-ink" : "text-muted"}`}
+            className={`min-w-0 truncate text-body font-semibold ${
+              project ? "text-ink" : "text-muted"
+            }`}
           >
             {name}
           </span>
         </div>
+
         <CollapseButton
           open={open}
           onToggle={toggleOpen}
@@ -67,6 +71,7 @@ export function CurrentProject() {
           label="project pages"
         />
       </div>
+
       {open && (
         <nav
           id={listId}
@@ -76,8 +81,12 @@ export function CurrentProject() {
           {items.map((item) => (
             <SidebarNavItem key={item.label} item={item} />
           ))}
+
           {!projectId && (
-            <span id="sidebar-select-project-hint" className="px-3 text-caption text-muted">
+            <span
+              id="sidebar-select-project-hint"
+              className="px-3 text-caption text-muted"
+            >
               Select a project first to open project pages.
             </span>
           )}

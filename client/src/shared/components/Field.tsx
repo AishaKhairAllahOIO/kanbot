@@ -1,3 +1,4 @@
+
 import type {
   InputHTMLAttributes,
   ReactElement,
@@ -15,6 +16,7 @@ interface FieldProps {
   error?: string
   optional?: boolean
   reserveErrorSpace?: boolean
+  floating?: boolean
   children: ReactNode
 }
 
@@ -25,21 +27,84 @@ export function Field({
   error,
   optional,
   reserveErrorSpace = false,
+  floating = false,
   children,
 }: FieldProps) {
   const hintId = `${id}-hint`
   const errorId = `${id}-error`
 
+  if (floating) {
+    return (
+      <div className="grid gap-1.5">
+        <div
+          className={[
+            'relative',
+            '[&:has(input:focus)_.field-label]:top-0',
+            '[&:has(input:focus)_.field-label]:-translate-y-1/2',
+            '[&:has(input:focus)_.field-label]:text-xs',
+            '[&:has(input:focus)_.field-label]:text-brand-ink',
+            '[&:has(input:not(:placeholder-shown))_.field-label]:top-0',
+            '[&:has(input:not(:placeholder-shown))_.field-label]:-translate-y-1/2',
+            '[&:has(input:not(:placeholder-shown))_.field-label]:text-xs',
+            '[&:has(input:focus)_.field-label]:bg-surface',
+            '[&:has(input:not(:placeholder-shown))_.field-label]:bg-surface',
+            '[&:has(input:focus)_.field-label]:px-1',
+            '[&:has(input:not(:placeholder-shown))_.field-label]:px-1',
+          ].join(' ')}
+        >
+          {children}
+
+          <label
+            htmlFor={id}
+            className="field-label pointer-events-none absolute left-3 top-1/2 z-10 -translate-y-1/2 px-0 text-small text-muted transition-all duration-200"
+          >
+            {label}
+            {optional && (
+              <span className="ml-1 font-normal text-muted">
+                (optional)
+              </span>
+            )}
+          </label>
+        </div>
+
+        {error ? (
+          <p
+            id={errorId}
+            className={`flex items-center gap-1 text-small text-danger ${
+              reserveErrorSpace ? 'min-h-8' : ''
+            }`}
+          >
+            <CircleAlert aria-hidden="true" className="size-4 shrink-0" />
+            {error}
+          </p>
+        ) : helperText ? (
+          <p id={hintId} className="text-small text-muted">
+            {helperText}
+          </p>
+        ) : reserveErrorSpace ? (
+          <div aria-hidden="true" className="min-h-8" />
+        ) : null}
+      </div>
+    )
+  }
+
   return (
     <div className="grid gap-1.5">
       <label htmlFor={id} className="text-small font-medium text-ink">
-        {label} {optional && <span className="font-normal text-muted">(optional)</span>}
+        {label}{' '}
+        {optional && (
+          <span className="font-normal text-muted">(optional)</span>
+        )}
       </label>
+
       {children}
+
       {error ? (
         <p
           id={errorId}
-          className={`flex items-center gap-1 text-small text-danger ${reserveErrorSpace ? 'min-h-8' : ''}`}
+          className={`flex items-center gap-1 text-small text-danger ${
+            reserveErrorSpace ? 'min-h-8' : ''
+          }`}
         >
           <CircleAlert aria-hidden="true" className="size-4 shrink-0" />
           {error}
@@ -56,34 +121,55 @@ export function Field({
 }
 
 export const inputClass =
-  'min-h-9 w-full rounded-sm border border-line-strong bg-surface px-3 text-body text-ink placeholder:text-subtle transition-colors duration-fast disabled:bg-sunken disabled:text-muted'
+  'min-h-9 w-full rounded-md border border-line-strong bg-surface px-3 text-body text-ink placeholder:text-subtle transition-colors duration-fast disabled:bg-sunken disabled:text-muted'
 
 interface TextInputProps extends InputHTMLAttributes<HTMLInputElement> {
   invalid?: boolean
 }
 
-export function TextInput({ invalid, className = '', ...props }: TextInputProps) {
+export function TextInput({
+  invalid,
+  className = '',
+  ...props
+}: TextInputProps) {
   return (
     <input
       {...props}
       aria-invalid={invalid || undefined}
-      aria-describedby={invalid && props.id ? `${props.id}-error` : props['aria-describedby']}
-      className={`${inputClass} ${invalid ? 'border-danger' : ''} ${className}`}
+      aria-describedby={
+        invalid && props.id
+          ? `${props.id}-error`
+          : props['aria-describedby']
+      }
+      className={`${inputClass} ${
+        invalid ? 'border-danger' : ''
+      } ${className}`}
     />
   )
 }
 
-interface TextAreaProps extends TextareaHTMLAttributes<HTMLTextAreaElement> {
+interface TextAreaProps
+  extends TextareaHTMLAttributes<HTMLTextAreaElement> {
   invalid?: boolean
 }
 
-export function TextArea({ invalid, className = '', ...props }: TextAreaProps) {
+export function TextArea({
+  invalid,
+  className = '',
+  ...props
+}: TextAreaProps) {
   return (
     <textarea
       {...props}
       aria-invalid={invalid || undefined}
-      aria-describedby={invalid && props.id ? `${props.id}-error` : props['aria-describedby']}
-      className={`${inputClass} min-h-24 py-2 ${invalid ? 'border-danger' : ''} ${className}`}
+      aria-describedby={
+        invalid && props.id
+          ? `${props.id}-error`
+          : props['aria-describedby']
+      }
+      className={`${inputClass} min-h-24 py-2 ${
+        invalid ? 'border-danger' : ''
+      } ${className}`}
     />
   )
 }
@@ -122,28 +208,43 @@ export function SelectInput({
   ...props
 }: SelectInputProps) {
   const [open, setOpen] = useState(false)
-  const describedBy = props['aria-invalid'] && id
-    ? `${id}-error`
-    : props['aria-describedby']
-  const options = Children.toArray(children).filter(isValidElement).map((child) => {
-    if (child.type !== 'option') return null
-    const option = child as ReactElement<{ value?: string; disabled?: boolean; children?: ReactNode }>
-    const optionValue = String(option.props.value ?? '')
 
-    return (
-      <DropdownMenu.RadioItem
-        key={option.key ?? encodeOptionValue(optionValue)}
-        value={encodeOptionValue(optionValue)}
-        disabled={option.props.disabled}
-        className="relative flex min-h-9 cursor-pointer select-none items-center rounded-xs py-1.5 pe-9 ps-3 text-small text-ink outline-none data-[highlighted]:bg-brand-soft data-[highlighted]:text-brand-ink data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50"
-      >
-        {option.props.children}
-        <DropdownMenu.ItemIndicator className="absolute end-3 inline-flex items-center">
-          <Check aria-hidden="true" className="size-4 text-brand-ink" />
-        </DropdownMenu.ItemIndicator>
-      </DropdownMenu.RadioItem>
-    )
-  })
+  const describedBy =
+    props['aria-invalid'] && id
+      ? `${id}-error`
+      : props['aria-describedby']
+
+  const options = Children.toArray(children)
+    .filter(isValidElement)
+    .map((child) => {
+      if (child.type !== 'option') return null
+
+      const option = child as ReactElement<{
+        value?: string
+        disabled?: boolean
+        children?: ReactNode
+      }>
+
+      const optionValue = String(option.props.value ?? '')
+
+      return (
+        <DropdownMenu.RadioItem
+          key={child.key ?? encodeOptionValue(optionValue)}
+          value={encodeOptionValue(optionValue)}
+          disabled={option.props.disabled}
+          className="relative flex min-h-9 cursor-pointer select-none items-center rounded-sm py-1.5 pe-9 ps-3 text-small text-ink outline-none data-[highlighted]:bg-brand-soft data-[highlighted]:text-brand-ink data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50"
+        >
+          {option.props.children}
+
+          <DropdownMenu.ItemIndicator className="absolute end-3 inline-flex items-center">
+            <Check
+              aria-hidden="true"
+              className="size-4 text-brand-ink"
+            />
+          </DropdownMenu.ItemIndicator>
+        </DropdownMenu.RadioItem>
+      )
+    })
 
   return (
     <>
@@ -156,22 +257,45 @@ export function SelectInput({
             aria-invalid={props['aria-invalid']}
             aria-describedby={describedBy}
             aria-haspopup="menu"
-            className={`flex min-h-9 w-full items-center justify-between gap-2 rounded-sm border border-line-strong bg-surface px-3 text-start text-body text-ink transition-[border-color,box-shadow] duration-fast hover:border-brand/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:cursor-not-allowed disabled:bg-sunken disabled:text-muted aria-[invalid=true]:border-danger ${className}`}
+            className={`flex min-h-9 w-full items-center justify-between gap-2 rounded-md border border-line-strong bg-surface px-3 text-start text-body text-ink transition-[border-color,box-shadow] duration-fast hover:border-brand/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:cursor-not-allowed disabled:bg-sunken disabled:text-muted aria-[invalid=true]:border-danger ${className}`}
           >
             <span className="min-w-0 flex-1 truncate">
-              {Children.toArray(children).map((child) => {
-                if (!isValidElement(child) || child.type !== 'option') return null
-                const option = child as ReactElement<{ value?: string | number; children?: ReactNode }>
-                const optionValue = encodeOptionValue(option.props.value ?? '')
-                const selectedValue = value === undefined
-                  ? defaultValue === undefined ? undefined : encodeOptionValue(defaultValue)
-                  : encodeOptionValue(value)
-                return optionValue === selectedValue ? option.props.children : null
-              }).find(Boolean) ?? 'Select an option…'}
+              {Children.toArray(children)
+                .map((child) => {
+                  if (!isValidElement(child) || child.type !== 'option') {
+                    return null
+                  }
+
+                  const option = child as ReactElement<{
+                    value?: string | number
+                    children?: ReactNode
+                  }>
+
+                  const optionValue = encodeOptionValue(
+                    option.props.value ?? '',
+                  )
+
+                  const selectedValue =
+                    value === undefined
+                      ? defaultValue === undefined
+                        ? undefined
+                        : encodeOptionValue(defaultValue)
+                      : encodeOptionValue(value)
+
+                  return optionValue === selectedValue
+                    ? option.props.children
+                    : null
+                })
+                .find(Boolean) ?? 'Select an option…'}
             </span>
-            <ChevronDown aria-hidden="true" className="size-4 shrink-0 text-muted" />
+
+            <ChevronDown
+              aria-hidden="true"
+              className="size-4 shrink-0 text-muted"
+            />
           </button>
         </DropdownMenu.Trigger>
+
         <DropdownMenu.Portal>
           <DropdownMenu.Content
             align="start"
@@ -181,7 +305,9 @@ export function SelectInput({
             <DropdownMenu.RadioGroup
               value={encodeOptionValue(value ?? defaultValue ?? '')}
               onValueChange={(nextValue) => {
-                const selectedValue = nextValue === EMPTY_OPTION_VALUE ? '' : nextValue
+                const selectedValue =
+                  nextValue === EMPTY_OPTION_VALUE ? '' : nextValue
+
                 onChange?.({ target: { value: selectedValue } })
                 setOpen(false)
               }}
@@ -191,6 +317,7 @@ export function SelectInput({
           </DropdownMenu.Content>
         </DropdownMenu.Portal>
       </DropdownMenu.Root>
+
       {name && (
         <input
           type="hidden"

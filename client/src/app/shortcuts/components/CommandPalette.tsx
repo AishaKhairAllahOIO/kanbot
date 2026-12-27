@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { CircleAlert } from "lucide-react";
+import { CircleAlert, Search } from "lucide-react";
 import { Button } from "@/shared/components/Button";
 import { EmptyState } from "@/shared/components/EmptyState";
 import { Modal } from "@/shared/components/Modal";
@@ -124,40 +124,46 @@ export function CommandPalette({
       size="wide"
     >
       <div className="grid gap-4">
-        <input
-          autoFocus
-          type="search"
-          role="combobox"
-          aria-label="Search commands"
-          aria-expanded={visibleItems.length > 0}
-          aria-controls="command-palette-list"
-          aria-activedescendant={
-            visibleItems[activeIndex]
-              ? `command-${visibleItems[activeIndex].id}`
-              : undefined
-          }
-          value={query}
-          onChange={(event) => {
-            setQuery(event.currentTarget.value);
-            setActiveIndex(0);
-          }}
-          onKeyDown={(event) => {
-            if (event.key === "ArrowDown") {
-              event.preventDefault();
-              setActiveIndex((index) =>
-                Math.min(index + 1, visibleItems.length - 1),
-              );
-            } else if (event.key === "ArrowUp") {
-              event.preventDefault();
-              setActiveIndex((index) => Math.max(index - 1, 0));
-            } else if (event.key === "Enter" && visibleItems[activeIndex]) {
-              event.preventDefault();
-              runItem(visibleItems[activeIndex]);
+        <label className="group relative mx-1 block">
+          <Search
+            aria-hidden="true"
+            className="pointer-events-none absolute start-3 top-1/2 z-10 size-4 -translate-y-1/2 text-brand-ink"
+          />
+          <input
+            autoFocus
+            type="search"
+            role="combobox"
+            aria-label="Search commands"
+            aria-expanded={visibleItems.length > 0}
+            aria-controls="command-palette-list"
+            aria-activedescendant={
+              visibleItems[activeIndex]
+                ? `command-${visibleItems[activeIndex].id}`
+                : undefined
             }
-          }}
-          placeholder="Search…"
-          className="h-10 w-full rounded-sm  border-line bg-surface ps-9 pe-3 text-body text-ink placeholder:text-subtle"
-        />
+            value={query}
+            onChange={(event) => {
+              setQuery(event.currentTarget.value);
+              setActiveIndex(0);
+            }}
+            onKeyDown={(event) => {
+              if (event.key === "ArrowDown") {
+                event.preventDefault();
+                setActiveIndex((index) =>
+                  Math.min(index + 1, visibleItems.length - 1),
+                );
+              } else if (event.key === "ArrowUp") {
+                event.preventDefault();
+                setActiveIndex((index) => Math.max(index - 1, 0));
+              } else if (event.key === "Enter" && visibleItems[activeIndex]) {
+                event.preventDefault();
+                runItem(visibleItems[activeIndex]);
+              }
+            }}
+            placeholder="Search…"
+            className="app-glass-control h-10 w-full rounded-md ps-9 pe-3 text-body text-ink placeholder:text-muted"
+          />
+        </label>
         {dataLoading && (
           <div className="py-3" role="status" aria-label="Loading project items">
             <Spinner label="Loading project items" />

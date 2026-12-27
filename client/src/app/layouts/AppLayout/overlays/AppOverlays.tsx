@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useParams } from "react-router";
 import { SprintFormDialog } from "@/features/sprints/components/SprintFormDialog";
 import { TodoDetailsDialog } from "@/features/todos/components/TodoDetailsDialog";
@@ -7,9 +7,13 @@ import { CommandPaletteHost } from "./CommandPaletteHost";
 import { useAppShortcuts } from "./hooks/useAppShortcuts";
 import { CompleteSprintAction } from "./sprint-actions/CompleteSprintAction";
 import { StartSprintAction } from "./sprint-actions/StartSprintAction";
+import { WorkspaceBackgroundPicker } from "@/features/appearance/components/WorkspaceBackgroundPicker";
+import { useLayoutStore } from "../shared/store/layoutStore";
 
 export function AppOverlays() {
   const { projectId } = useParams();
+  const backgroundPickerOpen = useLayoutStore((state) => state.isBackgroundPickerOpen);
+  const setAiPlanningTab = useLayoutStore((state) => state.setAiPlanningTab);
   const [createSprintOpen, setCreateSprintOpen] = useState(false);
   const [startSprintOpen, setStartSprintOpen] = useState(false);
   const [completeSprintOpen, setCompleteSprintOpen] = useState(false);
@@ -24,12 +28,17 @@ export function AppOverlays() {
     onCompleteSprint: openCompleteSprint,
   });
 
+  useEffect(() => {
+    if (!projectId) setAiPlanningTab(null);
+  }, [projectId, setAiPlanningTab]);
+
   return (
     <>
       <CommandPaletteHost
         registry={registry}
         onOpenTodo={setSelectedTodoId}
       />
+      {backgroundPickerOpen && <WorkspaceBackgroundPicker />}
       {projectId && createSprintOpen && (
         <SprintFormDialog
           open

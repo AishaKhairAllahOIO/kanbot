@@ -1,19 +1,19 @@
 import { useState } from 'react'
-import { ChevronDown, Download } from 'lucide-react'
+import { ArrowRight, CalendarDays, Check, ChevronDown, Download, ListTodo, Star, Timer } from 'lucide-react'
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu'
 import { SprintSummaryPanel } from '../../ai/components/SprintSummaryPanel'
-import type { Sprint } from '../../../shared/types/api'
+import { TODO_STATUSES, type Sprint } from '../../../shared/types/api'
 import { formatSprintDates } from '../utils/sprintDates'
 import { SprintStatusBadge } from './SprintStatusBadge'
 import { exportSprintSummaryToCsv, exportSprintSummaryToMarkdown } from '../utils/exportSprint'
 import { Button } from '../../../shared/components/Button'
 import { EmptyState } from '../../../shared/components/EmptyState'
 import { Spinner } from '../../../shared/components/Spinner'
-import { TODO_STATUSES } from '../../../shared/types/api'
 import { statusBadge, statusDot, statusNames } from '../../todos/config/statusConfig'
 import { useSprintBoard } from '../hooks/useSprintBoard'
 import { getErrorMessage } from '../../../shared/api/errors'
 import { useFocusTimer } from '@/app/layouts/AppLayout/focus/state/FocusTimerContext'
+import { format, parseISO } from 'date-fns'
 
 interface SprintOverviewPanelProps {
   sprint: Sprint
@@ -41,26 +41,33 @@ export function SprintOverviewPanel({ sprint }: SprintOverviewPanelProps) {
   const sprintTodoCount = boardQuery.data
     ? TODO_STATUSES.reduce((count, status) => count + boardQuery.data.columns[status].length, 0)
     : 0
+  const remainingTodos = Math.max(0, stats.totalTodos - stats.doneTodos)
+  const circleCircumference = 2 * Math.PI * 42
 
   return (
-    <section className="theme-card grid min-w-0 content-start gap-4 overflow-hidden rounded-md border-t-2 border-t-brand p-4 sm:p-5">
+    <section className="theme-card grid min-w-0 content-start gap-4 overflow-hidden rounded-md border border-line p-4 sm:p-5">
       <header className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <div className="flex flex-wrap items-center gap-3">
-            <h2 className="font-heading text-title font-semibold text-ink">{sprint.name}</h2>
-            <SprintStatusBadge status={sprint.status} />
+        <div className="flex min-w-0 items-start gap-3">
+          <span className="grid size-11 shrink-0 place-content-center rounded-lg bg-brand-soft text-brand-ink">
+            <CalendarDays aria-hidden="true" className="size-5" />
+          </span>
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-3">
+              <h2 className="font-heading text-title font-semibold text-ink">{sprint.name}</h2>
+              <SprintStatusBadge status={sprint.status} />
+            </div>
+            <p className="mt-1 text-small text-muted">
+              {formatSprintDates(sprint.startDate, sprint.endDate)}
+            </p>
+            {sprint.goal && <p className="mt-1 max-w-prose text-caption text-muted">Goal: {sprint.goal}</p>}
           </div>
-          <p className="mt-1 text-small text-muted">
-            {formatSprintDates(sprint.startDate, sprint.endDate)}
-            {sprint.goal && <span className="ml-1">· Goal: {sprint.goal}</span>}
-          </p>
         </div>
       </header>
 
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-6">
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
         <SprintStatTile
           label="Completed todos"
-          value={String(stats.doneTodos)}
+          value={`${stats.doneTodos} / ${stats.totalTodos}`}
           tone="success"
         />
         <SprintStatTile
@@ -69,19 +76,9 @@ export function SprintOverviewPanel({ sprint }: SprintOverviewPanelProps) {
           tone="info"
         />
         <SprintStatTile
-          label="Carried over"
-          value={carriedOver === 1 ? '1 todo' : `${carriedOver} todos`}
-          tone={carriedOver ? 'warning' : 'success'}
-        />
-        <SprintStatTile
-          label="Completion %"
+          label="Progress"
           value={`${completionPercent}%`}
-          tone={completionPercent >= 80 ? 'success' : completionPercent >= 50 ? 'warning' : 'danger'}
-        />
-        <SprintStatTile
-          label="Focus sessions"
-          value={String(focusSessions.length)}
-          tone="info"
+          tone={completionPercent >= 80 ? 'success' : completionPercent >= 50 ? 'warning' : 'info'}
         />
         <SprintStatTile
           label="Focus time"
@@ -90,7 +87,111 @@ export function SprintOverviewPanel({ sprint }: SprintOverviewPanelProps) {
         />
       </div>
 
-      <section className="theme-card grid content-start gap-3 p-4">
+      <div className="grid gap-3 md:grid-cols-2">
+        <section className="grid content-start gap-4 rounded-md border border-glass-line bg-glass p-4 backdrop-blur-md">
+          <header>
+            <h3 className="font-heading text-body font-semibold text-ink">Progress overview</h3>
+            <p className="mt-0.5 text-caption text-muted">Completed work compared with the sprint total</p>
+          </header>
+          <div className="flex items-center justify-center gap-5">
+            <div
+              role="img"
+              aria-label={`${completionPercent}% complete`}
+              className="relative size-32 shrink-0"
+            >
+              <svg viewBox="0 0 100 100" className="size-full -rotate-90">
+                <circle cx="50" cy="50" r="42" fill="none" stroke="currentColor" strokeWidth="10" className="text-sunken" />
+                <circle
+                  cx="50"
+                  cy="50"
+                  r="42"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="10"
+                  strokeLinecap="round"
+                  strokeDasharray={circleCircumference}
+                  strokeDashoffset={circleCircumference * (1 - completionPercent / 100)}
+                  className="text-success transition-[stroke-dashoffset]"
+                />
+              </svg>
+              <span className="absolute inset-0 grid place-content-center text-center">
+                <span className="font-heading text-title font-semibold tabular-nums text-ink">{completionPercent}%</span>
+                <span className="text-caption text-muted">complete</span>
+              </span>
+            </div>
+            <div className="grid gap-3 text-small">
+              <ProgressLegend color="bg-success" label="Completed" value={stats.doneTodos} />
+              <ProgressLegend color="bg-sunken" label="Remaining" value={remainingTodos} />
+            </div>
+          </div>
+        </section>
+
+        <section className="grid content-start gap-4 rounded-md border border-glass-line bg-glass p-4 backdrop-blur-md">
+          <header>
+            <h3 className="font-heading text-body font-semibold text-ink">Todo status</h3>
+            <p className="mt-0.5 text-caption text-muted">Distribution across the sprint workflow</p>
+          </header>
+          <div className="grid gap-3">
+            {TODO_STATUSES.map((status) => {
+              const count = stats.byStatus[status]
+              const width = stats.totalTodos ? (count / stats.totalTodos) * 100 : 0
+
+              return (
+                <div key={status} className="grid gap-1.5">
+                  <div className="flex items-center justify-between gap-3 text-small">
+                    <span className="flex min-w-0 items-center gap-2 text-muted">
+                      <span aria-hidden="true" className={`size-2 shrink-0 rounded-full ${statusDot[status]}`} />
+                      <span className="truncate">{statusNames[status]}</span>
+                    </span>
+                    <span className="shrink-0 font-medium tabular-nums text-ink">{count}</span>
+                  </div>
+                  <div
+                    role="img"
+                    aria-label={`${statusNames[status]}: ${count} of ${stats.totalTodos}`}
+                    className="h-1.5 overflow-hidden rounded-full bg-sunken"
+                  >
+                    <span className={`block h-full rounded-full ${statusDot[status]}`} style={{ width: `${width}%` }} />
+                  </div>
+                </div>
+              )
+            })}
+          </div>
+        </section>
+      </div>
+
+      <div className="grid gap-3 md:grid-cols-2">
+        <section className="grid content-start gap-4 rounded-md border border-glass-line bg-glass p-4 backdrop-blur-md">
+          <h3 className="flex items-center gap-2 font-heading text-body font-semibold text-ink">
+            <CalendarDays aria-hidden="true" className="size-4 text-brand-ink" />
+            Sprint timeline
+          </h3>
+          <div className="grid grid-cols-[auto_1fr_auto] items-center gap-3">
+            <span aria-hidden="true" className="size-3 rounded-full bg-brand ring-4 ring-brand/15" />
+            <span aria-hidden="true" className="h-1 rounded-full bg-brand/35" />
+            <span aria-hidden="true" className="size-3 rounded-full bg-success ring-4 ring-success/15" />
+          </div>
+          <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3">
+            <TimelineDate label="Start" date={sprint.startDate} />
+            <span aria-hidden="true" className="w-8 sm:w-12" />
+            <TimelineDate label="End" date={sprint.endDate} align="end" />
+          </div>
+        </section>
+
+        <section className="grid content-start gap-3 rounded-md border border-glass-line bg-glass p-4 backdrop-blur-md">
+          <h3 className="flex items-center gap-2 font-heading text-body font-semibold text-ink">
+            <ListTodo aria-hidden="true" className="size-4 text-brand-ink" />
+            Quick stats
+          </h3>
+          <QuickStat icon={<Check aria-hidden="true" className="size-4" />} label="Completed todos" value={String(stats.doneTodos)} />
+          <QuickStat icon={<Star aria-hidden="true" className="size-4" />} label="Points completed" value={String(stats.donePoints)} />
+          <QuickStat icon={<Timer aria-hidden="true" className="size-4" />} label="Focus sessions" value={String(focusSessions.length)} />
+          {sprint.completedStats && (
+            <QuickStat icon={<ArrowRight aria-hidden="true" className="size-4" />} label="Carried over" value={String(carriedOver)} />
+          )}
+        </section>
+      </div>
+
+      <section className="grid content-start gap-3 rounded-md border border-glass-line bg-glass p-4 backdrop-blur-md">
         <button
           type="button"
           aria-expanded={todosExpanded}
@@ -98,10 +199,13 @@ export function SprintOverviewPanel({ sprint }: SprintOverviewPanelProps) {
           onClick={() => setTodosExpanded((expanded) => !expanded)}
           className="flex min-h-8 w-full items-center justify-between gap-3 text-start"
         >
-          <span className="font-heading text-heading font-semibold text-ink">Sprint todos</span>
+          <span>
+            <span className="block font-heading text-body font-semibold text-ink">Sprint todos</span>
+            <span className="mt-0.5 block text-caption text-muted">Review the items currently available in this sprint</span>
+          </span>
           <span className="flex shrink-0 items-center gap-2">
             {boardQuery.data && (
-              <span className="text-caption text-muted">
+              <span className="rounded-full bg-sunken px-2 py-0.5 text-caption tabular-nums text-muted">
                 {sprintTodoCount} {sprintTodoCount === 1 ? 'todo' : 'todos'}
               </span>
             )}
@@ -165,12 +269,12 @@ export function SprintOverviewPanel({ sprint }: SprintOverviewPanelProps) {
         )}
       </section>
 
-      <div id="sprint-ai-summary">
+      <div id="sprint-ai-summary" className="scroll-mt-4">
         <SprintSummaryPanel
           sprintId={sprint.id}
           summary={sprint.summary}
           disabled={sprint.status === 'planned'}
-          className="min-h-[24rem]"
+          className="border border-line bg-brand-soft/20"
           headerActions={
             <DropdownMenu.Root>
               <DropdownMenu.Trigger asChild>
@@ -212,6 +316,55 @@ export function SprintOverviewPanel({ sprint }: SprintOverviewPanelProps) {
   )
 }
 
+function ProgressLegend({ color, label, value }: { color: string; label: string; value: number }) {
+  return (
+    <div className="flex items-center gap-2">
+      <span aria-hidden="true" className={`size-2.5 shrink-0 rounded-full ${color}`} />
+      <span className="text-muted">{label}</span>
+      <span className="font-semibold tabular-nums text-ink">{value}</span>
+    </div>
+  )
+}
+
+function TimelineDate({
+  label,
+  date,
+  align = 'start',
+}: {
+  label: string
+  date: string | null
+  align?: 'start' | 'end'
+}) {
+  return (
+    <div className={align === 'end' ? 'text-right' : ''}>
+      <p className="text-small font-semibold text-ink">
+        {date ? format(parseISO(date), 'MMM d, yyyy') : 'Not set'}
+      </p>
+      <p className="mt-0.5 text-caption text-muted">{label}</p>
+    </div>
+  )
+}
+
+function QuickStat({
+  icon,
+  label,
+  value,
+}: {
+  icon: React.ReactNode
+  label: string
+  value: string
+}) {
+  return (
+    <div className="flex items-center justify-between gap-3 text-small">
+      <span className="flex min-w-0 items-center gap-2 text-muted">
+        <span className="shrink-0 text-brand-ink">{icon}</span>
+        <span className="truncate">{label}</span>
+      </span>
+      <span className="shrink-0 font-semibold tabular-nums text-ink">{value}</span>
+    </div>
+  )
+}
+
 function SprintStatTile({
   label,
   value,
@@ -222,16 +375,16 @@ function SprintStatTile({
   tone: 'success' | 'info' | 'warning' | 'danger'
 }) {
   const toneClasses = {
-    success: 'border-success/20 bg-success/5 text-success',
-    info: 'border-info/20 bg-info/5 text-info',
-    warning: 'border-warning/25 bg-warning/5 text-warning',
-    danger: 'border-danger/20 bg-danger/5 text-danger',
+    success: 'border-success/30 bg-success/10 hover:bg-success/15',
+    info: 'border-info/30 bg-info/10 hover:bg-info/15',
+    warning: 'border-warning/40 bg-warning/10 hover:bg-warning/15',
+    danger: 'border-danger/30 bg-danger/10 hover:bg-danger/15',
   } satisfies Record<typeof tone, string>
 
   return (
-    <article className={`min-w-0 rounded-md border px-3 py-3 ${toneClasses[tone]}`}>
+    <article className={`min-w-0 rounded-md border px-3 py-3 transition-colors duration-150 ${toneClasses[tone]}`}>
       <p className="truncate text-caption text-muted">{label}</p>
-      <p className="mt-1 truncate font-heading text-title font-medium tabular-nums">
+      <p className="mt-1 truncate font-heading text-title font-semibold tabular-nums text-ink">
         {value}
       </p>
     </article>

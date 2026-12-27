@@ -1,18 +1,16 @@
+
 import type { ReactNode } from 'react'
 import { createPortal } from 'react-dom'
-import { Bot, CircleHelp, PanelLeftClose, PanelLeftOpen, Search } from 'lucide-react'
+import { Bot, ChevronRight, CircleHelp, Palette, Search } from 'lucide-react'
 import { useParams } from 'react-router'
 import { useLayoutStore } from '@/app/layouts/AppLayout/shared/store/layoutStore'
 import { useCurrentProject } from '@/app/layouts/AppLayout/shared/hooks/useCurrentProject'
 import { Button } from '@/shared/components/Button'
 import { ThemeToggle } from '@/shared/components/ThemeToggle'
-import { Logo } from '@/shared/components/Logo'
-import { paths } from '@/shared/config/paths'
 import { useTopbarHost } from './hooks/useTopbarHost'
 import { Breadcrumbs } from './components/Breadcrumbs'
 import { UserMenu } from './components/UserMenu'
 import { Tooltip } from '@/shared/components/Tooltip'
-import { Link } from 'react-router'
 import { NotificationCenter } from '@/features/notifications/components/NotificationCenter'
 
 interface TopbarProps {
@@ -20,114 +18,160 @@ interface TopbarProps {
   meta?: ReactNode
 }
 
-export function Topbar({ title, meta }: TopbarProps) {
+const topbarControlClass =
+  'topbar-action grid size-10 shrink-0 place-content-center rounded-md border border-glass-line bg-glass text-muted shadow-sm transition-colors duration-200 hover:bg-glass-hover hover:text-brand-ink'
+
+export function Topbar({ title }: TopbarProps) {
   const { projectId } = useParams()
-  const { project, projectsLoading, projectsError, retryProjects } = useCurrentProject()
+
+  const {
+    project,
+    projectsLoading,
+    projectsError,
+    retryProjects,
+  } = useCurrentProject()
+
   const topbarHost = useTopbarHost()
-  const isSidebarCollapsed = useLayoutStore((state) => state.isSidebarCollapsed)
-  const toggleSidebar = useLayoutStore((state) => state.toggleSidebar)
-  const setAiPlanningTab = useLayoutStore((state) => state.setAiPlanningTab)
-  const setPaletteOpen = useLayoutStore((state) => state.setPaletteOpen)
-  const setShortcutsOpen = useLayoutStore((state) => state.setShortcutsOpen)
+
+  const setAiPlanningTab = useLayoutStore(
+    (state) => state.setAiPlanningTab,
+  )
+  const aiPlanningTab = useLayoutStore((state) => state.aiPlanningTab)
+
+  const setPaletteOpen = useLayoutStore(
+    (state) => state.setPaletteOpen,
+  )
+
+  const setShortcutsOpen = useLayoutStore(
+    (state) => state.setShortcutsOpen,
+  )
+  const setBackgroundPickerOpen = useLayoutStore(
+    (state) => state.setBackgroundPickerOpen,
+  )
   const paletteKeys =
-    typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform)
-      ? '⌘K'
+    typeof navigator !== 'undefined' &&
+    /Mac|iPhone|iPad/.test(navigator.platform)
+      ? '⌘ K'
       : 'Ctrl K'
 
   if (!topbarHost) return null
 
   return createPortal(
-    <header className="app-topbar page-gutter flex h-topbar min-w-0 shrink-0 items-center justify-between gap-2 border-b border-line bg-canvas md:gap-3">
-        <div className="flex min-w-0 flex-1 items-center">
-          <div className="hidden shrink-0 items-center justify-center md:-ms-8 md:flex md:w-16 xl:hidden">
-            <Link to={paths.projects} className="topbar-action grid size-10 place-content-center rounded-sm" aria-label="Kanbot projects">
-              <Logo size={40} />
-            </Link>
-          </div>
-          <div className="hidden w-auto shrink-0 items-center justify-between xl:flex xl:w-[var(--sidebar-width)] xl:pe-10">
-            <Link to={paths.projects} className="topbar-action -ms-2 flex shrink-0 items-center gap-2 rounded-sm" aria-label="Kanbot projects">
-              <Logo size={36} />
-              <span className="font-heading text-heading font-semibold text-ink">Kanbot</span>
-            </Link>
-            <Tooltip content="Toggle sidebar">
-              <button
-                type="button"
-                aria-label="Toggle sidebar"
-                aria-controls="kanbot-sidebar"
-                aria-expanded={!isSidebarCollapsed}
-                onClick={toggleSidebar}
-                className="topbar-action grid size-9 shrink-0 place-content-center rounded-sm text-muted hover:bg-sunken hover:text-brand-ink"
-              >
-                {isSidebarCollapsed
-                  ? <PanelLeftOpen aria-hidden="true" className="size-4" />
-                  : <PanelLeftClose aria-hidden="true" className="size-4" />}
-              </button>
-            </Tooltip>
-          </div>
-          <div className="flex min-w-0 flex-1 items-center gap-3">
-            <Breadcrumbs
-              title={title}
-              projectId={projectId}
-              project={project}
-              projectLoading={projectsLoading}
-              projectError={projectsError}
-              onRetryProject={retryProjects}
+    <header className="app-topbar app-glass-surface flex h-14 min-w-0 items-center justify-between gap-4 rounded-lg px-4 sm:px-5">
+
+      {/* Breadcrumb */}
+      <div className="flex h-full min-w-0 flex-1 items-center">
+        <Breadcrumbs
+          title={title}
+          projectId={projectId}
+          project={project}
+          projectLoading={projectsLoading}
+          projectError={projectsError}
+          onRetryProject={retryProjects}
+        />
+      </div>
+
+      {/* Actions */}
+      <div className="flex h-full shrink-0 items-center gap-2">
+
+        {/* Ask AI */}
+        <Tooltip
+          content={
+            projectId
+              ? 'Ask AI about this project'
+              : 'Ask AI is available inside a project'
+          }
+        >
+          <Button
+            size="sm"
+            variant="ghost"
+            className="topbar-pill inline-flex h-10 min-h-10 items-center justify-center gap-2 rounded-md border border-glass-line bg-glass px-3 text-muted shadow-sm transition-colors duration-200 hover:bg-glass-hover hover:text-brand-ink"
+            data-ai-planning-trigger
+            leadingIcon={
+              <Bot
+                aria-hidden="true"
+                className="size-[1.05rem]"
+              />
+            }
+            onClick={() => {
+              if (!aiPlanningTab) setAiPlanningTab('chat')
+            }}
+            disabled={!projectId}
+          >
+            <span className="hidden sm:inline">Ask AI</span>
+            <ChevronRight
+              aria-hidden="true"
+              className="hidden size-3.5 sm:inline"
             />
-            {meta && (
-              <div className="hidden shrink-0 items-center gap-2 overflow-hidden text-small text-muted sm:flex">
-                {meta}
-              </div>
-            )}
-          </div>
-        </div>
-        <div className="flex shrink-0 items-center gap-1.5 md:gap-2">
-          <span aria-hidden="true" className="hidden size-9 shrink-0 md:block" />
-          <Tooltip content="Toggle theme">
+          </Button>
+        </Tooltip>
+
+        {/* Theme */}
+        <Tooltip content="Change appearance">
+          <div className="flex size-10 shrink-0 items-center justify-center">
             <ThemeToggle />
-          </Tooltip>
-          <NotificationCenter />
-          <div className="hidden items-center gap-1.5 md:flex md:gap-2">
-            <Tooltip content="Keyboard shortcuts (Shift + ?)">
-              <button
-                type="button"
-                aria-label="Keyboard shortcuts"
-                onClick={() => setShortcutsOpen(true)}
-                className="topbar-action grid size-9 place-content-center rounded-sm text-muted hover:bg-sunken hover:text-brand-ink"
-              >
-                <CircleHelp aria-hidden="true" className="size-4" />
-              </button>
-            </Tooltip>
-            <Tooltip content={`Open command palette (${paletteKeys})`}>
-              <button
-                type="button"
-                aria-label={`Open command palette (${paletteKeys})`}
-                onClick={() => setPaletteOpen(true)}
-                className="topbar-action group grid size-9 place-content-center rounded-sm border border-line bg-surface text-muted hover:bg-sunken hover:text-brand-ink min-[960px]:flex min-[960px]:h-9 min-[960px]:w-auto min-[960px]:min-w-28 min-[960px]:items-center min-[960px]:justify-start min-[960px]:gap-2 min-[960px]:px-2"
-              >
-                <Search aria-hidden="true" className="size-4 shrink-0 text-brand-ink transition-transform duration-fast group-hover:scale-[1.06] motion-reduce:transition-none motion-reduce:group-hover:scale-100" />
-                <span className="hidden min-[960px]:inline">Search</span>
-                <kbd dir="ltr" className="ms-auto hidden rounded-xs border border-line bg-canvas px-1.5 py-0.5 font-mono text-caption min-[960px]:inline">
-                  {paletteKeys}
-                </kbd>
-              </button>
-            </Tooltip>
           </div>
-          <Tooltip content={projectId ? 'Ask AI about this project' : 'Open a project to use Ask AI'}>
-            <span>
-              <Button
-                size="sm"
-                variant="secondary"
-                className="topbar-action min-h-9 hover:text-brand-ink"
-                leadingIcon={<Bot aria-hidden="true" className="size-4" />}
-                disabled={!projectId}
-                onClick={() => setAiPlanningTab('chat')}
-              >
-                Ask AI
-              </Button>
+        </Tooltip>
+
+        <Tooltip content="Customize workspace background">
+          <button
+            type="button"
+            aria-label="Customize workspace background"
+            onClick={() => setBackgroundPickerOpen(true)}
+            className={topbarControlClass}
+          >
+            <Palette aria-hidden="true" className="size-4" />
+          </button>
+        </Tooltip>
+
+        {/* Help */}
+        <Tooltip content="Help and keyboard shortcuts">
+          <button
+            type="button"
+            aria-label="Help and keyboard shortcuts"
+            onClick={() => setShortcutsOpen(true)}
+            className={topbarControlClass}
+          >
+            <CircleHelp
+              aria-hidden="true"
+              className="size-4"
+            />
+          </button>
+        </Tooltip>
+
+        {/* Search */}
+        <Tooltip content={`Open search (${paletteKeys})`}>
+          <button
+            type="button"
+            aria-label={`Open search (${paletteKeys})`}
+            onClick={() => setPaletteOpen(true)}
+            className="topbar-action hidden h-10 w-40 shrink-0 items-center gap-2 rounded-md border border-glass-line bg-glass px-3 text-muted shadow-sm transition-colors duration-200 hover:bg-glass-hover hover:text-brand-ink lg:flex xl:w-44"
+          >
+            <Search
+              aria-hidden="true"
+              className="size-4 shrink-0"
+            />
+
+            <span className="min-w-0 flex-1 truncate text-start text-small">
+              Search projects...
             </span>
-          </Tooltip>
-          <UserMenu />
-        </div>
+
+            <kbd
+              dir="ltr"
+              className="rounded-md border border-line/70 bg-surface/70 px-1.5 py-0.5 font-mono text-caption"
+            >
+              {paletteKeys}
+            </kbd>
+          </button>
+        </Tooltip>
+
+        {/* Notifications */}
+        <NotificationCenter />
+
+        {/* User */}
+        <UserMenu />
+
+      </div>
     </header>,
     topbarHost,
   )

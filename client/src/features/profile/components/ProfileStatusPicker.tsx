@@ -46,7 +46,7 @@ export function ProfileStatusPicker({
             } ${activeStatus?.color ?? 'bg-muted'}`}
           >
             {!compact && ActiveIcon && (
-              <ActiveIcon aria-hidden="true" className="size-3.5 text-white" />
+              <ActiveIcon aria-hidden="true" className="size-3.5 text-on-status" />
             )}
             {!compact && !activeStatus && (
               <span aria-hidden="true" className="size-2 rounded-full bg-surface" />
@@ -72,7 +72,7 @@ export function ProfileStatusPicker({
               onSelect={() => setStatus(id, selectedClearAfter)}
               className="flex min-h-11 cursor-pointer items-center gap-2.5 rounded-sm px-2.5 text-small text-ink outline-none hover:bg-sunken focus:bg-sunken"
             >
-              <span className={`grid size-8 shrink-0 place-content-center rounded-full text-white ${color}`}>
+              <span className={`grid size-8 shrink-0 place-content-center rounded-md text-on-status ${color}`}>
                 <Icon aria-hidden="true" className="size-4" />
               </span>
               <span className="flex-1">{label}</span>

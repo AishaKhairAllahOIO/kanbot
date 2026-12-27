@@ -62,21 +62,37 @@ const points: (StoryPoints | null)[] = [1, 2, 3, 5, 8, 13, null];
 
 interface TodoDetailsDialogProps {
   todoId: string | null;
+  projectId?: string;
   onOpenChange: (open: boolean) => void;
 }
 
 export function TodoDetailsDialog({
   todoId,
+  projectId,
   onOpenChange,
 }: TodoDetailsDialogProps) {
+  const isCreate = todoId === null && Boolean(projectId);
+  const createProjectId = projectId ?? "";
   const requestAssistantPrompt = useLayoutStore(
     (state) => state.requestAssistantPrompt,
   );
   const todoQuery = useTodo(todoId);
   const todo = todoQuery.data?.todo;
   const queryClient = useQueryClient();
-  const sprintQuery = useSprints(todo?.projectId ?? "");
-  const mutations = useTodoMutations(todo?.projectId ?? "");
+  const activeProjectId = todo?.projectId ?? createProjectId;
+  const sprintQuery = useSprints(activeProjectId);
+  const mutations = useTodoMutations(activeProjectId);
+  const [createDraft, setCreateDraft] = useState<TodoDraft>({
+    title: "",
+    description: "",
+    type: "task",
+    status: "todo",
+    priority: "medium",
+    storyPoints: null,
+    labels: [],
+    dueDate: "",
+    sprintId: "",
+  });
   const [draftState, setDraftState] = useState<{
     todoId: string;
     draft: TodoDraft;
@@ -125,9 +141,24 @@ export function TodoDetailsDialog({
     ? draftState?.todoId === todo.id
       ? draftState!.draft
       : toDraft(todo)
-    : undefined;
+    : isCreate
+      ? createDraft
+      : undefined;
   const isDirty = Boolean(
-    todo && draft && JSON.stringify(toDraft(todo)) !== JSON.stringify(draft),
+    draft &&
+      (todo
+        ? JSON.stringify(toDraft(todo)) !== JSON.stringify(draft)
+        : JSON.stringify(createDraft) !== JSON.stringify({
+            title: "",
+            description: "",
+            type: "task",
+            status: "todo",
+            priority: "medium",
+            storyPoints: null,
+            labels: [],
+            dueDate: "",
+            sprintId: "",
+          })),
   );
 
   function requestClose(nextOpen: boolean) {
@@ -140,8 +171,12 @@ export function TodoDetailsDialog({
   }
 
   function update<K extends keyof TodoDraft>(key: K, value: TodoDraft[K]) {
-    if (!todo || !draft) return;
-    setDraftState({ todoId: todo.id, draft: { ...draft, [key]: value } });
+    if (!draft) return;
+    if (isCreate) {
+      setCreateDraft({ ...draft, [key]: value });
+    } else if (todo) {
+      setDraftState({ todoId: todo.id, draft: { ...draft, [key]: value } });
+    }
     setFieldError("");
     setServerFieldErrors((current) => {
       const next = { ...current };
@@ -227,7 +262,7 @@ export function TodoDetailsDialog({
 
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!todo || !draft) return;
+    if (!draft) return;
     if (editingLabel) {
       setLabelEditError("Save or cancel the label edit first");
       return;
@@ -239,6 +274,23 @@ export function TodoDetailsDialog({
     setFormError("");
     setServerFieldErrors({});
     try {
+      if (isCreate) {
+        await mutations.create.mutateAsync({
+          title: draft.title.trim(),
+          description: draft.description,
+          type: draft.type,
+          status: draft.status,
+          priority: draft.priority,
+          storyPoints: draft.storyPoints,
+          labels: draft.labels,
+          dueDate: draft.dueDate || null,
+          sprintId: draft.sprintId || null,
+        });
+        closingAfterSave.current = true;
+        onOpenChange(false);
+        return;
+      }
+      if (!todo) return;
       const moveNeeded =
         draft.status !== todo.status ||
         draft.sprintId !== (todo.sprintId ?? "");
@@ -332,18 +384,18 @@ export function TodoDetailsDialog({
   return (
     <>
       <Modal
-        open={Boolean(todoId)}
+        open={Boolean(todoId) || isCreate}
         onOpenChange={requestClose}
-        title={todo?.key ?? "Todo details"}
+        title={isCreate ? "Create todo" : (todo?.key ?? "Todo details")}
         size="details"
         panelClassName="dialog-panel--bounded"
         bodyClassName="min-h-0 flex-1 overflow-hidden"
       >
-        {todoQuery.isLoading || (todo && !draft) ? (
+        {todoQuery.isLoading && !isCreate ? (
           <div className="grid min-h-48 place-content-center" role="status">
             <Spinner label="Loading todo details" />
           </div>
-        ) : todoQuery.isError || !todo || !draft ? (
+        ) : (todoQuery.isError && !isCreate) || (!isCreate && (!todo || !draft)) ? (
           <EmptyState
             title="Todo could not be loaded"
             description={getErrorMessage(todoQuery.error)}
@@ -356,6 +408,8 @@ export function TodoDetailsDialog({
           />
         ) : (
           <form onSubmit={save} className="flex h-full min-h-0 flex-col">
+          {draft && (isCreate || todo) && (
+            <>
             <div className="relative min-h-0 flex-1">
               <div
                 ref={scrollContainerRef}
@@ -400,7 +454,7 @@ export function TodoDetailsDialog({
                     }
                     invalid={Boolean(serverFieldErrors.description)}
                   />
-                  <Button
+                  {!isCreate && <Button
                     type="button"
                     size="sm"
                     variant="secondary"
@@ -409,30 +463,30 @@ export function TodoDetailsDialog({
                     }
                     onClick={() => {
                       requestAssistantPrompt(
-                        todo.projectId,
+                        activeProjectId,
                         buildTodoImprovementPrompt({
-                          key: todo.key,
+                          key: todo?.key ?? "",
                           title: draft.title,
                           description: draft.description,
                         }),
-                        { todoId: todo.id, key: todo.key },
+                        todo ? { todoId: todo.id, key: todo.key } : undefined,
                       )
                       requestClose(false)
                     }}
                   >
                     Improve with AI
-                  </Button>
+                  </Button>}
                 </Field>
-                <dl className="grid grid-cols-2 gap-3 text-small text-muted">
+                {!isCreate && <dl className="grid grid-cols-2 gap-3 text-small text-muted">
                   <div>
                     <dt>Created</dt>
-                    <dd>{new Date(todo.createdAt).toLocaleString()}</dd>
+                    <dd>{new Date(todo?.createdAt ?? "").toLocaleString()}</dd>
                   </div>
                   <div>
                     <dt>Updated</dt>
-                    <dd>{new Date(todo.updatedAt).toLocaleString()}</dd>
+                    <dd>{new Date(todo?.updatedAt ?? "").toLocaleString()}</dd>
                   </div>
-                </dl>
+                </dl>}
               </div>
               <div className="grid content-start gap-4">
                 <Field
@@ -502,7 +556,7 @@ export function TodoDetailsDialog({
                       </button>
                     ))}
                   </div>
-                  {draft.storyPoints === null && (
+                  {!isCreate && draft.storyPoints === null && (
                     <Button
                       type="button"
                       size="sm"
@@ -512,14 +566,14 @@ export function TodoDetailsDialog({
                       }
                       onClick={() => {
                         requestAssistantPrompt(
-                          todo.projectId,
+                          activeProjectId,
                           buildTodoEstimatePrompt({
-                            key: todo.key,
+                            key: todo?.key ?? "",
                             title: draft.title,
                             description: draft.description,
                             type: draft.type,
                           }),
-                          { todoId: todo.id, key: todo.key },
+                          todo ? { todoId: todo.id, key: todo.key } : undefined,
                         )
                         requestClose(false)
                       }}
@@ -649,7 +703,7 @@ export function TodoDetailsDialog({
                       ) : (
                         <LabelBadge
                           key={label}
-                          projectId={todo.projectId}
+                          projectId={activeProjectId}
                           label={label}
                           onEdit={() => {
                             setEditingLabel(label);
@@ -740,14 +794,14 @@ export function TodoDetailsDialog({
               )}
             </div>
             <footer className="mx-6 flex shrink-0 flex-wrap items-center justify-between gap-3 border-t border-line bg-surface py-4">
-              <Button
+              {!isCreate && <Button
                 type="button"
                 variant="danger"
                 leadingIcon={<Trash2 aria-hidden="true" className="size-4" />}
                 onClick={() => setDeleteOpen(true)}
               >
                 Delete
-              </Button>
+              </Button>}
               <div className="flex gap-2">
                 <Button type="button" onClick={() => requestClose(false)}>
                   Cancel
@@ -755,13 +809,20 @@ export function TodoDetailsDialog({
                 <Button
                   type="submit"
                   variant="primary"
-                  disabled={!isDirty}
-                  loading={mutations.update.isPending || mutations.move.isPending}
+                  disabled={isCreate ? !draft.title.trim() : !isDirty}
+                  loading={
+                    mutations.create.isPending ||
+                    mutations.update.isPending ||
+                    mutations.move.isPending
+                  }
                 >
-                  <Check aria-hidden="true" className="size-4" /> Save changes
+                  <Check aria-hidden="true" className="size-4" />
+                  {isCreate ? "Create todo" : "Save changes"}
                 </Button>
               </div>
             </footer>
+            </>
+          )}
           </form>
         )}
       </Modal>

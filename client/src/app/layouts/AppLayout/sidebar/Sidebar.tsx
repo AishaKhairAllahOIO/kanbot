@@ -14,6 +14,9 @@ import { CurrentProject } from "./components/CurrentProject";
 import { DailyQuote } from "./components/DailyQuote";
 import { StarredProjectsMenu } from "./components/StarredProjectsMenu";
 import { StarredProjects } from "./components/StarredProjects";
+import { KanbotLogo } from "@/shared/components/KanbotLogo";
+import { Link } from "react-router";
+import { paths } from "@/shared/config/paths";
 import {
   PROJECTS_NAV_ITEM,
   useProjectNavItems,
@@ -118,8 +121,34 @@ export function Sidebar({ collapsed }: { collapsed: boolean }) {
         id="kanbot-sidebar"
         aria-label="Main sidebar"
         data-collapsed={collapsed}
-        className="app-sidebar hidden min-h-0 shrink-0 flex-col overflow-hidden border-e border-line bg-surface transition-[width] duration-300 ease-[var(--ease)] xl:flex xl:h-full xl:w-[var(--sidebar-current)]"
+className="app-sidebar app-glass-surface hidden h-full min-h-0 shrink-0 flex-col overflow-hidden transition-[width] duration-300 ease-[var(--ease)] xl:flex xl:rounded-lg xl:w-[var(--sidebar-current)]"
       >
+<Link
+  to={paths.projects}
+  aria-label="Kanbot projects"
+  className="mx-2 mt-3 flex min-h-20 w-[calc(100%-1rem)] items-center justify-center gap-2 rounded-md px-1 py-2 text-ink"
+>
+  <KanbotLogo size={82} className="shrink-0" />
+
+  <span className="flex min-w-0 flex-col">
+    <span
+      className="whitespace-nowrap font-heading text-[1.15rem] font-extrabold leading-tight tracking-tight"
+      style={{
+        background:
+          'linear-gradient(115deg, var(--brand) 0%, var(--brand-mid) 52%, var(--brand-active) 100%)',
+        WebkitBackgroundClip: 'text',
+        backgroundClip: 'text',
+        color: 'transparent',
+      }}
+    >
+      Kanbot
+    </span>
+
+    <span className="mt-0.5 whitespace-nowrap text-[0.6rem] font-semibold leading-tight tracking-wide text-brand">
+      Plan · Track · Achieve
+    </span>
+  </span>
+</Link>
         <div className="relative min-h-0 flex-1">
           <div
             ref={scrollContainerRef}
@@ -208,7 +237,9 @@ export function TabletSidebar() {
 
   return (
     <>
-      <aside className="hidden h-full w-16 shrink-0 flex-col items-center gap-2 border-e border-line bg-surface py-3 md:flex xl:hidden">
+      <aside
+className="app-glass-surface hidden h-full w-16 shrink-0 flex-col items-center gap-2 py-3 md:rounded-lg md:flex xl:hidden"
+>
         <nav
           aria-label="Tablet navigation"
           className="flex flex-col items-center gap-2"

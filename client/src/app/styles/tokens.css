@@ -6,16 +6,30 @@
   color-scheme: light;
 
   /* Surfaces & text */
-  --canvas: #f5f6f8;
-  --surface: #ffffff;
-  --surface-sunken: #eceef2;
-  --surface-raised: #ffffff;
-  --border: #dde1e8;
-  --border-strong: #c3c9d4;
-  --text: #171b26;
-  --text-muted: #566074;
-  --text-subtle: #6b7385;
+  --canvas: #f5f1f5;
+  --surface: #fffdfd;
+  --surface-sunken: #f0eaf2;
+  --surface-raised: #fffdfd;
+  --border: #e5dce7;
+  --border-strong: #d2c3d7;
+  --text: #24203a;
+  --text-muted: #655e76;
+  --text-subtle: #82798e;
   --overlay: rgb(23 27 38 / 0.45);
+  --on-status: #fff;
+  --glass-surface: rgb(255 255 255 / 0.68);
+  --glass-border: rgb(255 255 255 / 0.58);
+  --glass-hover: rgb(255 255 255 / 0.82);
+
+  /* Shared surface geometry */
+  --layout-shell-inset: 0.75rem;
+  --layout-shell-gap: calc(var(--layout-shell-inset) + 12px);
+  --layout-shell-frame-inset: calc(var(--layout-shell-inset) + 2px);
+  --scrollbar-gutter-width: 6px;
+  --radius-control: 0.625rem;
+  --radius-card: 0.875rem;
+  --radius-container: 1.25rem;
+  --blur-shell: 24px;
 
   /* Semantic */
   --danger: #b91c1c;
@@ -50,9 +64,9 @@
   --label-cyan: #0891b2;
 
   /* Elevation */
-  --elevation-card: 0 1px 2px color-mix(in srgb, var(--text) 5%, transparent);
-  --elevation-pop: 0 4px 12px color-mix(in srgb, var(--text) 8%, transparent), 0 0 0 1px var(--border);
-  --elevation-modal: 0 10px 24px color-mix(in srgb, var(--text) 12%, transparent), 0 0 0 1px var(--border);
+  --elevation-card: 0 4px 14px rgb(56 39 70 / 0.07);
+  --elevation-pop: 0 10px 24px rgb(56 39 70 / 0.12), 0 0 0 1px var(--border);
+  --elevation-modal: 0 16px 36px rgb(40 28 50 / 0.18), 0 0 0 1px var(--border);
 
   /* Motion */
   --dur-fast: 120ms;
@@ -61,9 +75,9 @@
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
 
   /* Layout */
-  --topbar-height: 4.25rem;
+  --topbar-height: 3.5rem;
   --bottom-nav-height: 4rem;
-  --sidebar-width: 14.5rem;
+  --sidebar-width: 15.5rem;
   --sidebar-section-indent: 1.125rem;
   --board-column-min: 12.5rem;
 
@@ -93,6 +107,10 @@
   --text-muted: #a3acbf;
   --text-subtle: #8089a0;
   --overlay: rgb(0 0 0 / 0.6);
+  --on-status: #0f1219;
+  --glass-surface: rgb(23 27 37 / 0.68);
+  --glass-border: rgb(255 255 255 / 0.1);
+  --glass-hover: rgb(255 255 255 / 0.1);
 
   --danger: #f87171;
   --success: #4ade80;
@@ -128,4 +146,10 @@
   --elevation-card: 0 1px 2px rgb(0 0 0 / 0.18);
   --elevation-pop: 0 6px 16px rgb(0 0 0 / 0.3);
   --elevation-modal: 0 16px 36px rgb(0 0 0 / 0.45);
+}
+
+@media (min-width: 64rem) {
+  :root {
+    --layout-shell-frame-inset: 2rem;
+  }
 }

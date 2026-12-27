@@ -22,8 +22,8 @@ export function CollapsibleSectionHeader({
     <div
       className={
         isBacklog
-          ? 'flex min-h-12 w-full items-center justify-between border-b border-line bg-brand-soft/50 px-3'
-          : 'flex min-h-12 flex-wrap items-center gap-2 border-b border-line bg-info/5 px-3 py-2'
+          ? 'flex min-h-12 w-full items-center justify-between border-b border-glass-line bg-glass/60 px-3 backdrop-blur-xl'
+          : 'flex min-h-12 flex-wrap items-center gap-2 border-b border-glass-line bg-glass/60 px-3 py-2 backdrop-blur-xl'
       }
     >
       <button

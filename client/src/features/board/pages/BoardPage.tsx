@@ -158,13 +158,9 @@ export function BoardPage() {
       : TODO_STATUSES.map((status) =>
           collapsedColumns.has(status)
             ? "minmax(2.75rem, 0fr)"
-            : "minmax(2.75rem, 1fr)",
+            : "minmax(var(--board-column-min), 1fr)",
         ).join(" "),
-    minWidth: isMobile
-      ? undefined
-      : `calc(var(--board-column-min) * ${TODO_STATUSES.filter((status) => !collapsedColumns.has(status)).length} + 2.75rem * ${collapsedColumns.size} + 2.25rem)`,
-    transition:
-      "grid-template-columns var(--dur-slow) var(--ease), min-width var(--dur-slow) var(--ease)",
+    transition: "grid-template-columns var(--dur-slow) var(--ease)",
   };
   const collisionDetection: CollisionDetection = (args) => {
     if (!isMobile || !args.pointerCoordinates) return closestCenter(args);
@@ -203,7 +199,7 @@ export function BoardPage() {
   const renderPage = (content: ReactNode) => (
     <>
       {pageHeader}
-      <main className="px-6 py-6 pb-8">{content}</main>
+      <main className="pb-8">{content}</main>
     </>
   );
 
@@ -514,13 +510,9 @@ export function BoardPage() {
         : TODO_STATUSES.map((status) =>
             emptyBoardCollapsed.has(status)
             ? "minmax(2.75rem, 0fr)"
-            : "minmax(2.75rem, 1fr)",
+            : "minmax(var(--board-column-min), 1fr)",
           ).join(" "),
-      minWidth: isMobile
-        ? undefined
-        : `calc(var(--board-column-min) * ${TODO_STATUSES.filter((status) => !emptyBoardCollapsed.has(status)).length} + 2.75rem * ${emptyBoardCollapsed.size} + 2.25rem)`,
-      transition:
-        "grid-template-columns var(--dur-slow) var(--ease), min-width var(--dur-slow) var(--ease)",
+      transition: "grid-template-columns var(--dur-slow) var(--ease)",
     };
 
     return renderPage(
@@ -594,22 +586,23 @@ export function BoardPage() {
 
   return renderPage(
     <section className="flex flex-col gap-5">
-      <BoardSprintHeader
-        sprint={sprint}
-        showBurndown={showBurndown}
-        onToggleBurndown={() => toggleCollapsed(burndownKey)}
-        onPrefetchBurndown={prefetchBurndownChart}
-        onSummarize={() => setAiPlanningTab("summarize")}
-        onComplete={() => setCompleteOpen(true)}
-      />
+      <div className="theme-card grid gap-3 rounded-lg border border-line p-4 sm:p-5">
+        <BoardSprintHeader
+          sprint={sprint}
+          showBurndown={showBurndown}
+          onToggleBurndown={() => toggleCollapsed(burndownKey)}
+          onPrefetchBurndown={prefetchBurndownChart}
+          onSummarize={() => setAiPlanningTab("summarize")}
+          onComplete={() => setCompleteOpen(true)}
+        />
+        <BoardProgress columns={board.columns} />
+      </div>
 
       {showBurndown && (
         <Suspense fallback={null}>
           <BurndownChart sprint={sprint} todos={allTodos} />
         </Suspense>
       )}
-
-      <BoardProgress columns={board.columns} />
 
       {sprintsQuery.isError && (
         <EmptyState
@@ -787,7 +780,7 @@ function BoardLoadingSkeleton() {
         <Skeleton className="h-4 w-40" />
         <Skeleton className="h-2 w-full rounded-full" />
       </div>
-      <div className="grid min-w-0 grid-cols-[repeat(4,100%)] items-start gap-3 md:min-w-[calc(var(--board-column-min)*4)] md:grid-cols-[repeat(4,minmax(var(--board-column-min),1fr))]">
+      <div className="grid min-w-0 grid-cols-[repeat(4,100%)] items-start gap-3 md:grid-cols-[repeat(4,minmax(var(--board-column-min),1fr))]">
         {Array.from({ length: 4 }, (_, column) => (
           <section
             key={column}

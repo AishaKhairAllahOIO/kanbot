@@ -11,7 +11,6 @@ import {
   Plus,
   Search,
   Settings2,
-  Bot,
   Tag,
   X,
 } from 'lucide-react'
@@ -55,8 +54,7 @@ interface BacklogToolbarProps {
   onOpenSprintTemplate: () => void
   onExportCsv: () => void
   onExportMarkdown: () => void
-  onGenerate: () => void
-  onPlanSprint: () => void
+  onCreateTodo: () => void
   onCreateSprint: () => void
 }
 
@@ -75,8 +73,7 @@ export function BacklogToolbar({
   onOpenSprintTemplate,
   onExportCsv,
   onExportMarkdown,
-  onGenerate,
-  onPlanSprint,
+  onCreateTodo,
   onCreateSprint,
 }: BacklogToolbarProps) {
   const [filterOpen, setFilterOpen] = useState(false)
@@ -117,18 +114,18 @@ export function BacklogToolbar({
   }
 
   return (
-    <div className="page-gutter flex flex-col gap-3 border-b border-line bg-canvas py-3 xl:flex-row xl:items-center xl:justify-between">
+    <div className="flex flex-col gap-3 pb-3 xl:flex-row xl:items-center xl:justify-between">
       <div className="grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)_auto] items-center gap-2 sm:flex sm:flex-wrap">
-        <label className="relative col-span-2 min-w-0 sm:col-span-1 sm:min-w-48 sm:flex-1 sm:max-w-xs">
+        <label className="group relative mx-1 col-span-2 min-w-0 sm:col-span-1 sm:min-w-48 sm:flex-1 sm:max-w-xs">
           <span className="sr-only">Search todos</span>
-          <Search aria-hidden="true" className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-brand-ink" />
+          <Search aria-hidden="true" className="pointer-events-none absolute start-3 top-1/2 z-10 size-4 -translate-y-1/2 text-brand-ink transition-transform duration-fast group-hover:scale-[1.06] motion-reduce:transition-none motion-reduce:group-hover:scale-100" />
           <input
             data-shortcut-search
             type="search"
             value={search}
             onChange={(event) => setSearch(event.currentTarget.value)}
             placeholder="Search todos..."
-            className="h-10 w-full rounded-sm  border-line bg-surface ps-9 pe-3 text-body text-ink placeholder:text-subtle"
+            className="app-glass-control h-10 w-full rounded-md ps-9 pe-9 text-body text-ink placeholder:text-muted"
           />
           <kbd dir="ltr" className="pointer-events-none absolute end-2 top-1/2 -translate-y-1/2 rounded-xs border border-line bg-sunken px-1.5 py-0.5 font-mono text-caption text-muted">
             /
@@ -140,7 +137,7 @@ export function BacklogToolbar({
             <button
               type="button"
               aria-label={activeFilterCount ? `Filters, ${activeFilterCount} active` : 'Filters'}
-              className={`inline-flex h-9 items-center justify-center gap-2 rounded-sm border px-2 text-small font-medium transition-colors sm:px-3 ${
+              className={`app-glass-control inline-flex h-10 items-center justify-center gap-2 rounded-sm border px-2 text-small font-medium transition-colors sm:px-3 ${
                 activeFilterCount
                   ? 'border-brand-soft-line bg-brand-soft text-brand-ink'
                   : 'border-line-strong bg-surface text-ink hover:bg-sunken'
@@ -292,7 +289,7 @@ export function BacklogToolbar({
             <Button
               size="sm"
               variant="secondary"
-              className="w-full xl:w-auto"
+              className="app-glass-control h-10 w-full xl:w-auto"
               leadingIcon={<Download aria-hidden="true" className="size-3.5 text-brand-ink" />}
             >
               Export
@@ -319,7 +316,7 @@ export function BacklogToolbar({
           <Button
             size="sm"
             variant="secondary"
-            className="w-full xl:w-auto"
+            className="app-glass-control h-10 w-full xl:w-auto"
             onClick={onOpenSprintTemplate}
             leadingIcon={<Settings2 aria-hidden="true" className="size-3.5 text-brand-ink" />}
           >
@@ -327,41 +324,19 @@ export function BacklogToolbar({
           </Button>
         </Tooltip>
 
-        <DropdownMenu.Root>
-          <Tooltip content="Generate todos or plan a sprint with AI">
-            <DropdownMenu.Trigger asChild>
-              <Button
-                size="sm"
-                variant="secondary"
-                className="w-full xl:w-auto"
-                leadingIcon={<Bot aria-hidden="true" className="size-3.5 text-brand-ink" />}
-              >
-                AI actions
-                <ChevronDown aria-hidden="true" className="size-3.5 text-brand-ink" />
-              </Button>
-            </DropdownMenu.Trigger>
-          </Tooltip>
-          <DropdownMenu.Portal>
-            <DropdownMenu.Content
-              align="end"
-              sideOffset={4}
-              className="z-popover w-[var(--radix-dropdown-menu-trigger-width)] max-w-[var(--radix-dropdown-menu-content-available-width)] rounded-md border border-line bg-raised p-1 shadow-pop"
-            >
-              <Tooltip content="Generate suggested todos from a feature description">
-                <DropdownMenu.Item className="menu-item" onSelect={onGenerate}>
-                  Generate todos
-                </DropdownMenu.Item>
-              </Tooltip>
-              <Tooltip content="Create an AI-recommended sprint plan">
-                <DropdownMenu.Item className="menu-item" onSelect={onPlanSprint}>
-                  Plan sprint
-                </DropdownMenu.Item>
-              </Tooltip>
-            </DropdownMenu.Content>
-          </DropdownMenu.Portal>
-        </DropdownMenu.Root>
+        <Tooltip content="Create a new todo">
+          <Button
+            size="sm"
+            variant="secondary"
+            className="app-glass-control h-10 w-full xl:w-auto"
+            leadingIcon={<Plus aria-hidden="true" className="size-4" />}
+            onClick={onCreateTodo}
+          >
+            Create todo
+          </Button>
+        </Tooltip>
 
-        <Button size="sm" variant="primary" className="col-span-2 w-full xl:col-span-1 xl:w-auto" leadingIcon={<Plus aria-hidden="true" className="size-4" />} onClick={onCreateSprint}>
+        <Button size="sm" variant="primary" className="col-span-2 h-10 w-full xl:col-span-1 xl:w-auto" leadingIcon={<Plus aria-hidden="true" className="size-4" />} onClick={onCreateSprint}>
           Create sprint
         </Button>
       </div>

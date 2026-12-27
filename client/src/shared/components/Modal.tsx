@@ -41,7 +41,7 @@ export function Modal({
               {description && <Dialog.Description className="text-small text-muted">{description}</Dialog.Description>}
             </div>
             <Dialog.Close asChild>
-              <button type="button" className="rounded-sm p-2 text-muted hover:bg-sunken" aria-label="Close dialog">
+              <button type="button" className="rounded-md p-2 text-muted hover:bg-sunken" aria-label="Close dialog">
                 <X aria-hidden="true" className="size-4" />
               </button>
             </Dialog.Close>

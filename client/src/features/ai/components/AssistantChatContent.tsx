@@ -384,9 +384,9 @@ export function AssistantChatContent({
       >
         <div ref={messagesContentRef} className="space-y-4">
           {messages.length === 0 && !isSending && (
-            <div className="grid justify-items-center gap-3 py-12 text-center">
-              <span className="grid size-12 place-content-center rounded-md bg-brand-soft text-brand-ink">
-                <Bot aria-hidden="true" className="size-5" />
+            <div className="grid justify-items-center gap-4 px-2 py-8 text-center">
+              <span className="grid size-14 place-content-center rounded-xl border border-brand-soft-line bg-brand-soft text-brand-ink shadow-sm">
+                <Bot aria-hidden="true" className="size-6" />
               </span>
               <div className="grid gap-1">
                 <p className="font-heading text-subheading font-semibold text-ink">

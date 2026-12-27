@@ -1,3 +1,4 @@
+
 import { Lock } from "lucide-react";
 import { NavLink } from "react-router";
 import type { NavigationItem } from "../../shared/types/navigation-item";
@@ -17,9 +18,14 @@ export function SidebarNavItem({ item }: { item: NavigationItem }) {
         aria-describedby="sidebar-select-project-hint"
         className={`${BASE} cursor-not-allowed text-muted`}
       >
-        <Icon aria-hidden="true" className="size-4 shrink-0" />
+        <Icon aria-hidden="true" className="size-4 shrink-0 text-subtle" />
+
         <span className="flex-1">{item.label}</span>
-        <Lock aria-hidden="true" className="size-3.5 shrink-0" />
+
+        <Lock
+          aria-hidden="true"
+          className="size-3.5 shrink-0 text-subtle"
+        />
       </button>
     );
   }
@@ -31,11 +37,25 @@ export function SidebarNavItem({ item }: { item: NavigationItem }) {
       onPointerEnter={() => prefetchRoute(item.to)}
       onFocus={() => prefetchRoute(item.to)}
       className={({ isActive }) =>
-        `${BASE} ${isActive ? "bg-brand-soft text-brand-ink" : "text-muted hover:bg-sunken hover:text-ink"}`
+        `${BASE} ${
+          isActive
+            ? "bg-brand-soft font-semibold text-brand-ink"
+            : "text-muted hover:bg-sunken hover:text-ink"
+        }`
       }
     >
-      <Icon aria-hidden="true" className="size-4 shrink-0" />
-      <span>{item.label}</span>
+      {({ isActive }) => (
+        <>
+          <Icon
+            aria-hidden="true"
+            className={`size-4 shrink-0 transition-colors ${
+              isActive ? "text-brand-ink" : "text-subtle"
+            }`}
+          />
+
+          <span>{item.label}</span>
+        </>
+      )}
     </NavLink>
   );
 }

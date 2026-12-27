@@ -3,6 +3,7 @@ import * as Popover from '@radix-ui/react-popover'
 import { Bell, Check, CheckCheck, Trash2 } from 'lucide-react'
 import { Link } from 'react-router'
 import { paths } from '@/shared/config/paths'
+import { Tooltip } from '@/shared/components/Tooltip'
 import { useNotificationStore } from '../store/notificationStore'
 
 function formatDueDate(value: string) {
@@ -25,26 +26,27 @@ export function NotificationCenter() {
 
   return (
     <Popover.Root open={open} onOpenChange={setOpen}>
-      <Popover.Trigger asChild>
-        <button
-          type="button"
-          aria-label={unreadCount ? `Notifications, ${unreadCount} unread` : 'Notifications'}
-          aria-haspopup="dialog"
-          aria-expanded={open}
-          title="Notifications"
-          className="topbar-action relative grid size-9 shrink-0 place-content-center rounded-sm text-muted hover:bg-sunken hover:text-brand-ink"
-        >
-          <Bell aria-hidden="true" className="size-4" />
-          {unreadCount > 0 && (
-            <span
-              aria-hidden="true"
-              className="absolute -end-0.5 -top-0.5 grid min-h-4 min-w-4 place-content-center rounded-full bg-danger px-1 text-[10px] font-semibold leading-none text-white"
-            >
-              {countLabel}
-            </span>
-          )}
-        </button>
-      </Popover.Trigger>
+      <Tooltip content={unreadCount ? `Notifications, ${unreadCount} unread` : 'Notifications'}>
+        <Popover.Trigger asChild>
+          <button
+            type="button"
+            aria-label={unreadCount ? `Notifications, ${unreadCount} unread` : 'Notifications'}
+            aria-haspopup="dialog"
+            aria-expanded={open}
+            className="topbar-action relative grid size-10 shrink-0 place-content-center rounded-md border border-glass-line bg-glass text-muted shadow-sm hover:bg-glass-hover hover:text-brand-ink"
+          >
+            <Bell aria-hidden="true" className="size-4" />
+            {unreadCount > 0 && (
+              <span
+                aria-hidden="true"
+                className="absolute -end-0.5 -top-0.5 grid min-h-4 min-w-4 place-content-center rounded-full bg-danger px-1 text-[10px] font-semibold leading-none text-on-status"
+              >
+                {countLabel}
+              </span>
+            )}
+          </button>
+        </Popover.Trigger>
+      </Tooltip>
       <Popover.Portal>
         <Popover.Content
           align="end"
@@ -62,26 +64,28 @@ export function NotificationCenter() {
               </Popover.Description>
             </div>
             <div className="flex shrink-0 items-center gap-1">
-              <button
-                type="button"
-                disabled={unreadCount === 0}
-                onClick={markAllRead}
-                className="grid size-8 place-content-center rounded-sm text-muted hover:bg-sunken hover:text-brand-ink disabled:cursor-not-allowed disabled:opacity-40"
-                aria-label="Mark all notifications as read"
-                title="Mark all as read"
-              >
-                <CheckCheck aria-hidden="true" className="size-4" />
-              </button>
-              <button
-                type="button"
-                disabled={notifications.length === 0}
-                onClick={clearNotifications}
-                className="grid size-8 place-content-center rounded-sm text-muted hover:bg-sunken hover:text-danger disabled:cursor-not-allowed disabled:opacity-40"
-                aria-label="Clear all notifications"
-                title="Clear all"
-              >
-                <Trash2 aria-hidden="true" className="size-4" />
-              </button>
+              <Tooltip content="Mark all notifications as read">
+                <button
+                  type="button"
+                  disabled={unreadCount === 0}
+                  onClick={markAllRead}
+                  className="grid size-8 place-content-center rounded-sm text-muted hover:bg-sunken hover:text-brand-ink disabled:cursor-not-allowed disabled:opacity-40"
+                  aria-label="Mark all notifications as read"
+                >
+                  <CheckCheck aria-hidden="true" className="size-4" />
+                </button>
+              </Tooltip>
+              <Tooltip content="Clear all notifications">
+                <button
+                  type="button"
+                  disabled={notifications.length === 0}
+                  onClick={clearNotifications}
+                  className="grid size-8 place-content-center rounded-sm text-muted hover:bg-sunken hover:text-danger disabled:cursor-not-allowed disabled:opacity-40"
+                  aria-label="Clear all notifications"
+                >
+                  <Trash2 aria-hidden="true" className="size-4" />
+                </button>
+              </Tooltip>
             </div>
           </header>
           {notifications.length === 0 ? (
@@ -120,15 +124,16 @@ export function NotificationCenter() {
                     </span>
                   </Link>
                   {!item.isRead && (
-                    <button
-                      type="button"
-                      onClick={() => markRead(item.id)}
-                      className="grid size-8 shrink-0 place-content-center rounded-sm text-muted hover:bg-sunken hover:text-brand-ink"
-                      aria-label={`Mark ${item.projectName}: ${item.todoKey} as read`}
-                      title="Mark as read"
-                    >
-                      <Check aria-hidden="true" className="size-4" />
-                    </button>
+                    <Tooltip content={`Mark ${item.projectName}: ${item.todoKey} as read`}>
+                      <button
+                        type="button"
+                        onClick={() => markRead(item.id)}
+                        className="grid size-8 shrink-0 place-content-center rounded-sm text-muted hover:bg-sunken hover:text-brand-ink"
+                        aria-label={`Mark ${item.projectName}: ${item.todoKey} as read`}
+                      >
+                        <Check aria-hidden="true" className="size-4" />
+                      </button>
+                    </Tooltip>
                   )}
                 </li>
               ))}

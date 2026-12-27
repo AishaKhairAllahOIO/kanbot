@@ -44,7 +44,7 @@ export function BoardSprintHeader({
             variant="secondary"
             aria-label="Summarize sprint"
             leadingIcon={<Bot aria-hidden="true" className="size-4 text-brand-ink" />}
-            className="group w-full sm:w-40"
+            className="app-glass-control group w-full sm:w-40"
             onClick={onSummarize}
           >
             Summary
@@ -55,7 +55,7 @@ export function BoardSprintHeader({
             size="md"
             variant={showBurndown ? 'primary' : 'secondary'}
             leadingIcon={<TrendingDown aria-hidden="true" className={`size-4 ${showBurndown ? 'text-on-brand' : 'text-brand-ink'}`} />}
-            className="w-full sm:w-40"
+            className={`${showBurndown ? '' : 'app-glass-control'} w-full sm:w-40`}
             onClick={onToggleBurndown}
             onPointerEnter={onPrefetchBurndown}
             onFocus={onPrefetchBurndown}

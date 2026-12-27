@@ -27,7 +27,7 @@ export function BoardColumn({
       data-collapsed={collapsed}
       role="group"
       aria-labelledby={headingId}
-      className={`board-column flex min-w-0 snap-start flex-col overflow-hidden rounded-lg border-t-[3px] ${statusColor[status]} bg-sunken p-2 lg:w-full lg:px-1`}
+      className={`board-column app-glass-surface flex min-w-0 snap-start flex-col overflow-hidden rounded-lg border-t-[3px] ${statusColor[status]} p-2 lg:w-full lg:px-1`}
     >
       <ColumnHeader
         status={status}

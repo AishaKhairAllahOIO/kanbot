@@ -1,3 +1,4 @@
+
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { useForm } from 'react-hook-form'
@@ -12,12 +13,14 @@ import { useRegister } from '../hooks/useRegister'
 import { registerSchema, type RegisterValues } from '../schemas/auth.schemas'
 import { applyServerErrors } from '../utils/applyServerErrors'
 
-
 export function RegisterForm() {
   const registerAccount = useRegister()
+
   const [formError, setFormError] = useState('')
   const [isPasswordVisible, setIsPasswordVisible] = useState(false)
-  const [isConfirmPasswordVisible, setIsConfirmPasswordVisible] = useState(false)
+  const [isConfirmPasswordVisible, setIsConfirmPasswordVisible] =
+    useState(false)
+
   const {
     register,
     handleSubmit,
@@ -25,11 +28,17 @@ export function RegisterForm() {
     formState: { errors },
   } = useForm<RegisterValues>({
     resolver: zodResolver(registerSchema),
-    defaultValues: { name: '', email: '', password: '', confirmPassword: '' },
+    defaultValues: {
+      name: '',
+      email: '',
+      password: '',
+      confirmPassword: '',
+    },
   })
 
   const onSubmit = handleSubmit(async (values) => {
     setFormError('')
+
     try {
       await registerAccount.mutateAsync({
         name: values.name,
@@ -38,6 +47,7 @@ export function RegisterForm() {
       })
     } catch (error) {
       const apiError = toApiError(error)
+
       if (apiError.status === 409) {
         setError(
           'email',
@@ -46,7 +56,14 @@ export function RegisterForm() {
         )
         return
       }
-      if (!applyServerErrors(apiError, ['name', 'email', 'password'], setError)) {
+
+      if (
+        !applyServerErrors(
+          apiError,
+          ['name', 'email', 'password'],
+          setError,
+        )
+      ) {
         setFormError(apiError.message)
       }
     }
@@ -57,31 +74,45 @@ export function RegisterForm() {
       <h1 className="text-center font-heading text-title font-semibold text-ink">
         Create your account
       </h1>
+
       {formError && <Alert>{formError}</Alert>}
-      <form className="grid gap-5" onSubmit={onSubmit} noValidate>
-        <Field id="name" label="Name" error={errors.name?.message}>
+
+      <form className="grid gap-7" onSubmit={onSubmit} noValidate>
+        <Field
+          id="name"
+          label="Name"
+          floating
+          error={errors.name?.message}
+        >
           <TextInput
             id="name"
             autoComplete="name"
-            placeholder="Your name"
+            placeholder=" "
             invalid={Boolean(errors.name)}
             {...register('name')}
           />
         </Field>
-        <Field id="email" label="Email" error={errors.email?.message}>
+
+        <Field
+          id="email"
+          label="Email"
+          floating
+          error={errors.email?.message}
+        >
           <TextInput
             id="email"
             type="email"
             autoComplete="email"
-            placeholder="you@example.com"
+            placeholder=" "
             invalid={Boolean(errors.email)}
             {...register('email')}
           />
         </Field>
+
         <Field
           id="password"
           label="Password"
-          helperText="min 8 characters"
+          floating
           error={errors.password?.message}
         >
           <div className="relative">
@@ -89,15 +120,21 @@ export function RegisterForm() {
               id="password"
               type={isPasswordVisible ? 'text' : 'password'}
               autoComplete="new-password"
+              placeholder=" "
               invalid={Boolean(errors.password)}
               className="pr-10"
               {...register('password')}
             />
+
             <button
               type="button"
-              aria-label={isPasswordVisible ? 'Hide password' : 'Show password'}
+              aria-label={
+                isPasswordVisible ? 'Hide password' : 'Show password'
+              }
               aria-pressed={isPasswordVisible}
-              onClick={() => setIsPasswordVisible((visible) => !visible)}
+              onClick={() =>
+                setIsPasswordVisible((visible) => !visible)
+              }
               className="absolute inset-y-0 right-0 inline-flex items-center px-3 text-muted hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
             >
               {isPasswordVisible ? (
@@ -108,9 +145,11 @@ export function RegisterForm() {
             </button>
           </div>
         </Field>
+
         <Field
           id="confirmPassword"
           label="Confirm password"
+          floating
           error={errors.confirmPassword?.message}
         >
           <div className="relative">
@@ -118,10 +157,12 @@ export function RegisterForm() {
               id="confirmPassword"
               type={isConfirmPasswordVisible ? 'text' : 'password'}
               autoComplete="new-password"
+              placeholder=" "
               invalid={Boolean(errors.confirmPassword)}
               className="pr-10"
               {...register('confirmPassword')}
             />
+
             <button
               type="button"
               aria-label={
@@ -130,7 +171,9 @@ export function RegisterForm() {
                   : 'Show confirm password'
               }
               aria-pressed={isConfirmPasswordVisible}
-              onClick={() => setIsConfirmPasswordVisible((visible) => !visible)}
+              onClick={() =>
+                setIsConfirmPasswordVisible((visible) => !visible)
+              }
               className="absolute inset-y-0 right-0 inline-flex items-center px-3 text-muted hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
             >
               {isConfirmPasswordVisible ? (
@@ -141,6 +184,7 @@ export function RegisterForm() {
             </button>
           </div>
         </Field>
+
         <Button
           type="submit"
           variant="primary"
@@ -150,9 +194,13 @@ export function RegisterForm() {
           Create account
         </Button>
       </form>
+
       <p className="text-center text-small text-ink">
         Already have an account?{' '}
-        <Link to={paths.login} className="underline underline-offset-4">
+        <Link
+          to={paths.login}
+          className="underline underline-offset-4"
+        >
           Log in
         </Link>
       </p>

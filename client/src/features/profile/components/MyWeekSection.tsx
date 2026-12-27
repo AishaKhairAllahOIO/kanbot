@@ -85,7 +85,7 @@ export function MyWeekSection() {
         <div className="grid grid-cols-7 gap-1 pb-1 sm:gap-3" role="status" aria-label="Loading weekly activity">
           {days.map((day) => (
             <div key={day.dateKey} className="grid min-w-0 justify-items-center gap-2">
-              <Skeleton className="aspect-square w-full max-w-14 rounded-xl" />
+              <Skeleton className="aspect-square w-full max-w-14 rounded-lg" />
               <Skeleton className="h-3 w-full max-w-8" />
               <Skeleton className="h-3 w-4" />
             </div>
@@ -108,9 +108,9 @@ export function MyWeekSection() {
                     className="group grid min-w-0 justify-items-center gap-1 rounded-md text-center outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
                   >
                     <span
-                      className={`grid aspect-square w-full max-w-14 place-content-center rounded-lg border border-line/60 text-caption font-semibold tabular-nums transition-shadow sm:rounded-xl sm:text-body ${
+                      className={`grid aspect-square w-full max-w-14 place-content-center rounded-lg border border-line/60 text-caption font-semibold tabular-nums transition-shadow sm:text-body ${
                         isSelected ? 'ring-2 ring-brand ring-offset-2 ring-offset-surface' : ''
-                      } ${day.level >= 3 ? 'text-white' : 'text-ink'}`}
+                      } ${day.level >= 3 ? 'text-on-status' : 'text-ink'}`}
                       style={{ background: levelBackgrounds[day.level] }}
                     >
                       {day.todos.length}

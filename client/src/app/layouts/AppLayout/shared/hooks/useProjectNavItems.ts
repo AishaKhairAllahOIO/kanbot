@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { FolderKanban, History, ListTodo, PanelsTopLeft } from 'lucide-react'
+import { CalendarClock, Columns3, FolderKanban, ListTodo } from 'lucide-react'
 import { paths } from '@/shared/config/paths'
 import type { NavigationItem } from '../types/navigation-item'
 
@@ -17,8 +17,8 @@ export function useProjectNavItems(projectId?: string): NavigationItem[] {
     const to = (segment: string) => (projectId ? `/projects/${projectId}/${segment}` : paths.projects)
     return [
       { to: to('backlog'), label: 'Backlog', icon: ListTodo, enabled },
-      { to: to('board'), label: 'Board', icon: PanelsTopLeft, enabled },
-      { to: to('sprints'), label: 'Sprints History', icon: History, enabled },
+      { to: to('board'), label: 'Board', icon: Columns3, enabled },
+      { to: to('sprints'), label: 'Sprints History', icon: CalendarClock, enabled },
     ]
   }, [projectId])
 }

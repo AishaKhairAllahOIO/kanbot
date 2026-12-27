@@ -17,6 +17,7 @@ interface LayoutState {
   isStarredProjectsOpen: boolean
   isPaletteOpen: boolean
   isShortcutsOpen: boolean
+  isBackgroundPickerOpen: boolean
   aiPlanningTab: AiPlanningTab | null
   selectedHistorySprintId: string | null
   pendingAssistantPrompt: AssistantPrompt | null
@@ -26,6 +27,7 @@ interface LayoutState {
   toggleStarredProjects: () => void
   setPaletteOpen: (open: boolean) => void
   setShortcutsOpen: (open: boolean) => void
+  setBackgroundPickerOpen: (open: boolean) => void
   setAiPlanningTab: (tab: AiPlanningTab | null) => void
   setSelectedHistorySprintId: (sprintId: string | null) => void
   requestAssistantPrompt: (
@@ -47,6 +49,7 @@ export const useLayoutStore = create<LayoutState>()(
       isStarredProjectsOpen: false,
       isPaletteOpen: false,
       isShortcutsOpen: false,
+      isBackgroundPickerOpen: false,
       aiPlanningTab: null,
       selectedHistorySprintId: null,
       pendingAssistantPrompt: null,
@@ -56,6 +59,7 @@ export const useLayoutStore = create<LayoutState>()(
       toggleStarredProjects: () => set((state) => ({ isStarredProjectsOpen: !state.isStarredProjectsOpen })),
       setPaletteOpen: (isPaletteOpen) => set({ isPaletteOpen }),
       setShortcutsOpen: (isShortcutsOpen) => set({ isShortcutsOpen }),
+      setBackgroundPickerOpen: (isBackgroundPickerOpen) => set({ isBackgroundPickerOpen }),
       setAiPlanningTab: (aiPlanningTab) => set({ aiPlanningTab }),
       setSelectedHistorySprintId: (selectedHistorySprintId) => set({ selectedHistorySprintId }),
       requestAssistantPrompt: (projectId, content, todoReference) => {

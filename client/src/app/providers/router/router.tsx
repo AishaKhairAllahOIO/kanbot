@@ -1,6 +1,6 @@
 import { lazy, Suspense } from "react";
 import { Navigate, Route, Routes, useParams } from "react-router";
-import { AppLayout, AuthLayout, Topbar } from "../../layouts";
+import { AppLayout, AuthLayout } from "../../layouts";
 import { NotFoundPage } from "../../components/NotFoundPage";
 import { GuestRoute, ProtectedRoute } from "../../components/routing";
 import { ProjectsPage } from "../../../features/projects/pages/ProjectsPage";
@@ -12,6 +12,7 @@ import {
   loadRegisterPage,
   loadSprintsPage,
 } from "./routeModules";
+import { RouteLoadingSkeleton } from "@/shared/components/RouteLoadingSkeleton";
 
 const LoginPage = lazy(() =>
   loadLoginPage().then((module) => ({ default: module.LoginPage })),
@@ -49,12 +50,12 @@ export function AppRouter() {
       <Route element={<ProtectedRoute />}>
         <Route path="/" element={<AppLayout />}>
           <Route index element={<Navigate to="/projects" replace />} />
-          <Route path="profile" element={<Suspense fallback={<Topbar title="Profile" />}><ProfilePage /></Suspense>} />
+          <Route path="profile" element={<Suspense fallback={<RouteLoadingSkeleton kind="profile" title="Profile" />}><ProfilePage /></Suspense>} />
           <Route path="projects" element={<ProjectsPage />} />
           <Route path="projects/:projectId" element={<ProjectRedirect />} />
-          <Route path="projects/:projectId/backlog/*" element={<Suspense fallback={<Topbar title="Backlog" />}><BacklogPage /></Suspense>} />
-          <Route path="projects/:projectId/board" element={<Suspense fallback={<Topbar title="Active Sprint" />}><BoardPage /></Suspense>} />
-          <Route path="projects/:projectId/sprints" element={<Suspense fallback={<Topbar title="Sprints History" />}><SprintsPage /></Suspense>} />
+          <Route path="projects/:projectId/backlog/*" element={<Suspense fallback={<RouteLoadingSkeleton kind="backlog" title="Backlog" />}><BacklogPage /></Suspense>} />
+          <Route path="projects/:projectId/board" element={<Suspense fallback={<RouteLoadingSkeleton kind="board" title="Active Sprint" />}><BoardPage /></Suspense>} />
+          <Route path="projects/:projectId/sprints" element={<Suspense fallback={<RouteLoadingSkeleton kind="sprints" title="Sprints History" />}><SprintsPage /></Suspense>} />
         </Route>
       </Route>
       <Route path="*" element={<NotFoundPage />} />

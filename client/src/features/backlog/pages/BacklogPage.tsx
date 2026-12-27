@@ -94,6 +94,7 @@ export function BacklogPage() {
   const [deletingTodo, setDeletingTodo] = useState<Todo>();
   const [deleteError, setDeleteError] = useState("");
   const [createSprintOpen, setCreateSprintOpen] = useState(false);
+  const [createTodoOpen, setCreateTodoOpen] = useState(false);
   const [manageLabelsOpen, setManageLabelsOpen] = useState(false);
   const [sprintTemplateOpen, setSprintTemplateOpen] = useState(false);
   const [draggedTodo, setDraggedTodo] = useState<Todo | null>(null);
@@ -352,8 +353,7 @@ export function BacklogPage() {
             `${projectId}-backlog.md`,
           )
         }
-        onGenerate={() => openAiPlanningTab("generate")}
-        onPlanSprint={() => openAiPlanningTab("plan")}
+        onCreateTodo={() => setCreateTodoOpen(true)}
         onCreateSprint={() => setCreateSprintOpen(true)}
       />
 
@@ -393,7 +393,7 @@ export function BacklogPage() {
           },
         }}
       >
-        <div className="page-gutter pb-8 pt-4">
+        <div className="pb-8">
           {projectTodosQuery.isError && (
             <div className="mb-4">
               <EmptyState
@@ -522,6 +522,13 @@ export function BacklogPage() {
         <TodoDetailsDialog
           todoId={selectedTodoId}
           onOpenChange={(open) => !open && setSelectedTodoId(null)}
+        />
+      )}
+      {createTodoOpen && (
+        <TodoDetailsDialog
+          todoId={null}
+          projectId={projectId}
+          onOpenChange={setCreateTodoOpen}
         />
       )}
       {createSprintOpen && (

@@ -16,7 +16,7 @@ export function ProfileStatusBadge() {
           status?.color ?? 'bg-muted'
         }`}
       >
-        {StatusIcon && <StatusIcon aria-hidden="true" className="size-2 text-white" />}
+        {StatusIcon && <StatusIcon aria-hidden="true" className="size-2 text-on-status" />}
       </span>
     </Tooltip>
   )

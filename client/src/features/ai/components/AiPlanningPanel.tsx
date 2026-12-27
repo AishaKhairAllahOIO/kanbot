@@ -1,11 +1,18 @@
-import type { ReactNode } from 'react'
+
 import { useRef, useState } from 'react'
 import * as Dialog from '@radix-ui/react-dialog'
-import { Bot, CalendarDays, FileText, ListPlus, MessageCircle, Plus, X } from 'lucide-react'
+import {
+  Bot,
+  CalendarDays,
+  FileText,
+  ListPlus,
+  MessageCircle,
+  Plus,
+  X,
+} from 'lucide-react'
 import type { AiPlanningTab } from '@/app/layouts/AppLayout/shared/store/layoutStore'
 import { EmptyState } from '@/shared/components/EmptyState'
 import { Field, SelectInput } from '@/shared/components/Field'
-import { Tooltip } from '@/shared/components/Tooltip'
 import type { Sprint } from '@/shared/types/api'
 import { getErrorMessage } from '@/shared/api/errors'
 import { useAiStatus } from '../hooks/useAiStatus'
@@ -52,86 +59,130 @@ export function AiPlanningPanel({
   onViewSprint,
 }: AiPlanningPanelProps) {
   const activeTab = tab
-  const [visitedTabs, setVisitedTabs] = useState<Set<AiPlanningTab>>(() => new Set([activeTab]))
+  const showTools =
+    activeTab === 'generate' ||
+    activeTab === 'plan' ||
+    activeTab === 'summarize'
+
+  const [toolsTab, setToolsTab] = useState<'generate' | 'plan' | 'summarize'>(
+    showTools ? activeTab : 'generate',
+  )
+
+  const effectiveToolsTab = showTools ? activeTab : toolsTab
+
+  const [visitedTabs, setVisitedTabs] = useState<Set<AiPlanningTab>>(
+    () => new Set([activeTab]),
+  )
+
   const [summarySelection, setSummarySelection] = useState(() => {
     const sprintId = summarySprint?.id ?? ''
     return { sourceSprintId: sprintId, selectedSprintId: sprintId }
   })
+
   const summarySprintId =
     summarySelection.sourceSprintId === (summarySprint?.id ?? '')
       ? summarySelection.selectedSprintId
       : summarySprint?.id ?? ''
+
   const newChatActionRef = useRef<(() => void) | null>(null)
+
   const statusQuery = useAiStatus()
-  const availableSummarySprints = sprints.filter((sprint) => sprint.status !== 'planned')
-  const hasActiveSprint = sprints.some((sprint) => sprint.status === 'active')
+
+  const availableSummarySprints = sprints.filter(
+    (sprint) => sprint.status !== 'planned',
+  )
+
+  const hasActiveSprint = sprints.some(
+    (sprint) => sprint.status === 'active',
+  )
+
   const selectedSummarySprint = hasActiveSprint
     ? summarySprint
     : summarySprintId
-      ? availableSummarySprints.find((sprint) => sprint.id === summarySprintId) ?? null
+      ? availableSummarySprints.find(
+          (sprint) => sprint.id === summarySprintId,
+        ) ?? null
       : null
 
   const handleTabChange = (nextTab: AiPlanningTab) => {
-    setVisitedTabs((visited) => (
-      visited.has(nextTab) ? visited : new Set(visited).add(nextTab)
-    ))
+    if (nextTab !== 'chat') setToolsTab(nextTab)
+
+    setVisitedTabs((visited) =>
+      visited.has(nextTab) ? visited : new Set(visited).add(nextTab),
+    )
+
     onTabChange(nextTab)
   }
 
   return (
-    <Dialog.Root modal open={open} onOpenChange={onOpenChange}>
+    <Dialog.Root modal={false} open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-drawer bg-overlay lg:bg-transparent" />
-        <Dialog.Content className="fixed inset-y-0 right-0 z-drawer flex max-h-dvh min-h-0 w-full max-w-[36rem] flex-col border-l border-line bg-surface shadow-modal">
-          <header className="flex h-topbar shrink-0 items-center justify-between gap-3 border-b border-line px-4">
+        <Dialog.Overlay className="pointer-events-none fixed inset-0 z-drawer bg-overlay/20 lg:hidden" />
+
+        <Dialog.Content
+          data-ai-planning-panel
+          onEscapeKeyDown={(event) => event.preventDefault()}
+          onInteractOutside={(event) => event.preventDefault()}
+          className="app-glass-surface @container fixed inset-x-2 bottom-[var(--layout-shell-frame-inset)] top-[calc(var(--layout-shell-frame-inset)+var(--topbar-height)+var(--layout-shell-gap))] z-drawer flex min-h-0 min-w-0 flex-col overflow-hidden rounded-xl border border-glass-line shadow-modal sm:inset-x-auto sm:right-[var(--layout-shell-frame-inset)] sm:w-[min(25rem,calc(100vw-3rem))]"
+        >
+          {/* Fixed header */}
+          <header className="flex min-h-16 shrink-0 items-center justify-between gap-3 px-4 py-3">
             <div className="flex min-w-0 items-center gap-2">
-              <span className="grid size-9 shrink-0 place-content-center rounded-md bg-surface text-brand-ink">
+              <span className="grid size-10 shrink-0 place-content-center rounded-lg border border-brand-soft-line bg-brand-soft text-brand-ink shadow-sm">
                 <Bot aria-hidden="true" className="size-5" />
               </span>
+
               <div className="min-w-0 space-y-0.5">
                 <div className="flex flex-wrap items-center gap-2">
-                  <Dialog.Title className="font-heading text-heading font-semibold leading-5 text-ink">
+                  <Dialog.Title className="font-heading text-subheading font-semibold leading-5 text-ink">
                     AI assistant
                   </Dialog.Title>
+
                   {statusQuery.data?.mode === 'mock' && (
                     <span className="rounded-xs border border-brand-soft-line bg-brand-soft px-1.5 py-0.5 text-caption text-brand-ink">
                       Mock AI
                     </span>
                   )}
-                  {statusQuery.data?.mode === 'ai' && statusQuery.data.model && (
-                    <span
-                      title={`AI model: ${statusQuery.data.model}`}
-                      aria-label={`AI model: ${statusQuery.data.model}`}
-                      className="max-w-48 truncate rounded-xs border border-brand-soft-line bg-brand-soft px-1.5 py-0.5 text-caption text-brand-ink"
-                    >
-                      {statusQuery.data.model}
+
+                  {statusQuery.data?.mode === 'ai' &&
+                    statusQuery.data.model && (
+                      <span
+                        title={`AI model: ${statusQuery.data.model}`}
+                        aria-label={`AI model: ${statusQuery.data.model}`}
+                        className="max-w-48 truncate rounded-xs border border-brand-soft-line bg-brand-soft px-1.5 py-0.5 text-caption text-brand-ink"
+                      >
+                        {statusQuery.data.model}
+                      </span>
+                    )}
+                </div>
+
+                <div className="flex items-center gap-2">
+                  {statusQuery.isPending && (
+                    <span className="text-caption text-muted">
+                      Checking AI status…
                     </span>
                   )}
                 </div>
-                <Dialog.Description className="text-small leading-4 text-muted">
-                  Chat, generate todos, plan, or summarize
-                </Dialog.Description>
-                <div className="flex items-center gap-2">
-                  {statusQuery.isPending && <span className="text-caption text-muted">Checking AI status…</span>}
-                </div>
               </div>
             </div>
+
             <div className="flex shrink-0 items-center gap-1">
               {activeTab === 'chat' && (
                 <button
                   type="button"
                   onClick={() => newChatActionRef.current?.()}
-                  className="inline-flex min-h-8 items-center gap-1.5 rounded-sm border border-line px-2.5 text-small font-medium leading-none text-ink transition-colors hover:bg-sunken"
+                  className="app-glass-control inline-flex min-h-9 items-center gap-1.5 rounded-md px-2.5 text-small font-medium leading-none text-ink"
                 >
                   <Plus aria-hidden="true" className="size-4" />
-                  New chat
+                  <span className="hidden sm:inline">New chat</span>
                 </button>
               )}
+
               <Dialog.Close asChild>
                 <button
                   type="button"
                   aria-label="Close AI planning"
-                  className="grid size-10 shrink-0 place-content-center rounded-sm text-muted transition-colors hover:bg-sunken hover:text-ink"
+                  className="app-glass-control grid size-9 shrink-0 place-content-center rounded-md text-muted"
                 >
                   <X aria-hidden="true" className="size-4" />
                 </button>
@@ -139,42 +190,46 @@ export function AiPlanningPanel({
             </div>
           </header>
 
-          <div className="flex shrink-0 items-center justify-between border-b border-line">
-            <div role="tablist" aria-label="AI assistant tools" className="flex min-w-0 flex-1 gap-1 overflow-x-auto px-2">
-              <AiTab
-                id="chat"
-                activeTab={activeTab}
-                enabled
-                onTabChange={handleTabChange}
-                icon={<MessageCircle aria-hidden="true" className="size-4" />}
-                label="Chat"
-              />
-              <AiTab
-                id="generate"
-                activeTab={activeTab}
-                enabled
-                onTabChange={handleTabChange}
-                icon={<ListPlus aria-hidden="true" className="size-4" />}
-                label="Create todos"
-              />
-              <AiTab
-                id="plan"
-                activeTab={activeTab}
-                enabled
-                onTabChange={handleTabChange}
-                icon={<CalendarDays aria-hidden="true" className="size-4" />}
-                label="Plan sprint"
-              />
-              <AiTab
-                id="summarize"
-                activeTab={activeTab}
-                enabled
-                onTabChange={handleTabChange}
-                icon={<FileText aria-hidden="true" className="size-4" />}
-                label="Summarize active sprint"
-              />
+          {/* Fixed main tabs */}
+          <div className="shrink-0 px-3 pt-1">
+            <div
+              role="tablist"
+              aria-label="AI assistant tools"
+              className="grid grid-cols-2 gap-1 rounded-lg border border-glass-line bg-glass p-1"
+            >
+              <button
+                type="button"
+                role="tab"
+                aria-selected={!showTools}
+                onClick={() => handleTabChange('chat')}
+                className={`flex min-h-10 items-center justify-center gap-2 rounded-md text-small transition-colors ${
+                  !showTools
+                    ? 'bg-brand text-on-brand shadow-sm'
+                    : 'text-muted hover:bg-glass-hover hover:text-ink'
+                }`}
+              >
+                <MessageCircle aria-hidden="true" className="size-4" />
+                Chat
+              </button>
+
+              <button
+                type="button"
+                role="tab"
+                aria-selected={showTools}
+                onClick={() => handleTabChange(effectiveToolsTab)}
+                className={`flex min-h-10 items-center justify-center gap-2 rounded-md text-small transition-colors ${
+                  showTools
+                    ? 'bg-brand text-on-brand shadow-sm'
+                    : 'text-muted hover:bg-glass-hover hover:text-ink'
+                }`}
+              >
+                <ListPlus aria-hidden="true" className="size-4" />
+                Tools
+              </button>
             </div>
           </div>
+
+          {/* Fixed status error */}
           {statusQuery.isError && (
             <div className="shrink-0 border-b border-line px-4 py-2">
               <AiErrorState
@@ -184,11 +239,60 @@ export function AiPlanningPanel({
             </div>
           )}
 
+          {/* Fixed tools navigation */}
+          {showTools && (
+            <div className="grid shrink-0 grid-cols-3 gap-1.5 px-3 py-2">
+              <button
+                type="button"
+                onClick={() => handleTabChange('generate')}
+                className={`flex min-h-16 flex-col items-center justify-center gap-1.5 rounded-lg border px-1 text-caption font-medium transition-colors ${
+                  activeTab === 'generate'
+                    ? 'border-brand bg-brand text-on-brand shadow-sm'
+                    : 'border-glass-line bg-glass text-muted hover:bg-glass-hover hover:text-ink'
+                }`}
+              >
+                <ListPlus aria-hidden="true" className="size-5" />
+                <span>Create todos</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => handleTabChange('plan')}
+                className={`flex min-h-16 flex-col items-center justify-center gap-1.5 rounded-lg border px-1 text-caption font-medium transition-colors ${
+                  activeTab === 'plan'
+                    ? 'border-brand bg-brand text-on-brand shadow-sm'
+                    : 'border-glass-line bg-glass text-muted hover:bg-glass-hover hover:text-ink'
+                }`}
+              >
+                <CalendarDays aria-hidden="true" className="size-5" />
+                <span>Plan sprint</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => handleTabChange('summarize')}
+                className={`flex min-h-16 flex-col items-center justify-center gap-1.5 rounded-lg border px-1 text-caption font-medium transition-colors ${
+                  activeTab === 'summarize'
+                    ? 'border-brand bg-brand text-on-brand shadow-sm'
+                    : 'border-glass-line bg-glass text-muted hover:bg-glass-hover hover:text-ink'
+                }`}
+              >
+                <FileText aria-hidden="true" className="size-5" />
+                <span>Summarize</span>
+              </button>
+            </div>
+          )}
+
+          {/* Chat keeps its own available height */}
           <div
             id="ai-planning-chat-panel"
             role="tabpanel"
             aria-labelledby="ai-planning-chat-tab"
-            className={activeTab === 'chat' ? 'flex min-h-0 flex-1 flex-col overflow-hidden' : 'hidden'}
+            className={
+              activeTab === 'chat'
+                ? 'flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden'
+                : 'hidden'
+            }
             hidden={activeTab !== 'chat'}
           >
             {(visitedTabs.has('chat') || activeTab === 'chat') && (
@@ -203,71 +307,101 @@ export function AiPlanningPanel({
               />
             )}
           </div>
+
+          {/* Generate: only this content area scrolls */}
           <div
             id="ai-planning-generate-panel"
             role="tabpanel"
             aria-labelledby="ai-planning-generate-tab"
-            className={activeTab === 'generate' ? 'flex min-h-0 flex-1 flex-col overflow-hidden' : 'hidden'}
+            className={
+              activeTab === 'generate'
+                ? 'min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain'
+                : 'hidden'
+            }
             hidden={activeTab !== 'generate'}
           >
             {(visitedTabs.has('generate') || activeTab === 'generate') && (
               <GenerateTodosContent
                 projectId={projectId}
-                onClose={() => onOpenChange(false)}
                 onViewBacklog={onViewBacklog}
               />
             )}
           </div>
+
+          {/* Plan: only this content area scrolls */}
           <div
             id="ai-planning-plan-panel"
             role="tabpanel"
             aria-labelledby="ai-planning-plan-tab"
-            className={activeTab === 'plan' ? 'flex min-h-0 flex-1 flex-col overflow-hidden' : 'hidden'}
+            className={
+              activeTab === 'plan'
+                ? 'min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain'
+                : 'hidden'
+            }
             hidden={activeTab !== 'plan'}
           >
             {(visitedTabs.has('plan') || activeTab === 'plan') && (
               <PlanSprintContent
                 projectId={projectId}
-                onClose={() => onOpenChange(false)}
-                onViewBacklog={(sprintId) => onViewBacklog(undefined, sprintId)}
+                onViewBacklog={(sprintId) =>
+                  onViewBacklog(undefined, sprintId)
+                }
               />
             )}
           </div>
+
+          {/* Summarize */}
           <div
             id="ai-planning-summarize-panel"
             role="tabpanel"
             aria-labelledby="ai-planning-summarize-tab"
-            className={activeTab === 'summarize' ? 'min-h-0 flex-1 overflow-y-auto p-4' : 'hidden'}
+            className={
+              activeTab === 'summarize'
+                ? 'min-h-0 flex-1 overflow-y-auto overscroll-contain p-4'
+                : 'hidden'
+            }
             hidden={activeTab !== 'summarize'}
           >
-            {(visitedTabs.has('summarize') || activeTab === 'summarize') && (
+            {(visitedTabs.has('summarize') ||
+              activeTab === 'summarize') && (
               <div className="grid content-start gap-3">
-                {!hasActiveSprint && availableSummarySprints.length > 0 && (
-                  <Field id="ai-summary-sprint" label="Sprint to summarize">
-                    <SelectInput
+                {!hasActiveSprint &&
+                  availableSummarySprints.length > 0 && (
+                    <Field
                       id="ai-summary-sprint"
-                      value={selectedSummarySprint?.id ?? summarySprintId}
-                      onChange={(event) => {
-                        setSummarySelection({
-                          sourceSprintId: summarySprint?.id ?? '',
-                          selectedSprintId: event.target.value,
-                        })
-                        onTabChange('summarize')
-                      }}
+                      label="Sprint to summarize"
                     >
-                      <option value="">Choose a sprint</option>
-                      {availableSummarySprints.map((sprint) => (
-                        <option key={sprint.id} value={sprint.id}>{sprint.name}</option>
-                      ))}
-                    </SelectInput>
-                  </Field>
-                )}
+                      <SelectInput
+                        id="ai-summary-sprint"
+                        value={
+                          selectedSummarySprint?.id ?? summarySprintId
+                        }
+                        onChange={(event) => {
+                          setSummarySelection({
+                            sourceSprintId: summarySprint?.id ?? '',
+                            selectedSprintId: event.target.value,
+                          })
+                          onTabChange('summarize')
+                        }}
+                      >
+                        <option value="">Choose a sprint</option>
+                        {availableSummarySprints.map((sprint) => (
+                          <option key={sprint.id} value={sprint.id}>
+                            {sprint.name}
+                          </option>
+                        ))}
+                      </SelectInput>
+                    </Field>
+                  )}
+
                 {selectedSummarySprint ? (
                   <SprintSummaryPanel
                     sprintId={selectedSummarySprint.id}
                     summary={selectedSummarySprint.summary}
                     className="min-h-full content-start"
-                    onViewSprint={() => onViewSprint(selectedSummarySprint.id)}
+                    onViewSprint={() =>
+                      onViewSprint(selectedSummarySprint.id)
+                    }
                   />
                 ) : (
                   <EmptyState
@@ -285,50 +419,5 @@ export function AiPlanningPanel({
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>
-  )
-}
-
-function AiTab({
-  id,
-  activeTab,
-  enabled,
-  disabledReason,
-  onTabChange,
-  icon,
-  label,
-}: {
-  id: AiPlanningTab
-  activeTab: AiPlanningTab
-  enabled: boolean
-  disabledReason?: string
-  onTabChange: (tab: AiPlanningTab) => void
-  icon: ReactNode
-  label: string
-}) {
-  const active = activeTab === id
-  return (
-    <Tooltip content={enabled ? label : disabledReason ?? `${label} is not available here.`}>
-      <button
-        id={`ai-planning-${id}-tab`}
-        type="button"
-        role="tab"
-        aria-selected={active}
-        aria-disabled={!enabled}
-        aria-controls={`ai-planning-${id}-panel`}
-        onClick={() => {
-          if (enabled) onTabChange(id)
-        }}
-        className={`relative flex min-h-12 shrink-0 items-center gap-2 px-3 text-small leading-none transition-colors ${
-          !enabled
-            ? 'cursor-not-allowed text-subtle'
-            : active
-              ? 'font-semibold text-brand-ink after:absolute after:inset-x-2 after:bottom-0 after:h-0.5 after:rounded-full after:bg-brand'
-              : 'text-muted hover:bg-sunken hover:text-ink'
-        }`}
-      >
-        {icon}
-        {label}
-      </button>
-    </Tooltip>
   )
 }

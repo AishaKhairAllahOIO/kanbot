@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kanbot Splash Logo - Exact Orbit</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;800&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --surface: #ffffff;
+  --canvas: #f8f6fc;
+  --success: #16a34a;
+
+  --brand: #7656bd;
+  --on-brand: #ffffff;
+  --brand-hover: color-mix(in oklab, var(--brand) 88%, #000);
+  --brand-active: color-mix(in oklab, var(--brand) 78%, #000);
+  --brand-ink: color-mix(in oklab, var(--brand) 32%, #171129);
+  --brand-light: color-mix(in oklab, var(--brand) 68%, #ffffff);
+  --brand-mid: color-mix(in oklab, var(--brand) 84%, #ffffff);
+  --brand-soft: color-mix(in oklab, var(--brand) 14%, var(--surface));
+  --brand-soft-border: color-mix(in oklab, var(--brand) 44%, var(--surface));
+  --focus: var(--brand);
+
+  --signal: #22c55e;
+  --signal-ink: var(--success);
+
+  --star-gold: #f5b942;
+  --star-gold-light: #ffe08a;
+}
+
+:root[data-theme='dark'] {
+  --surface: #18152c;
+  --canvas: #0f0d1d;
+  --success: #4ade80;
+
+  --brand: #8b8ff8;
+  --on-brand: var(--canvas);
+  --brand-hover: color-mix(in oklab, var(--brand) 88%, #fff);
+  --brand-active: color-mix(in oklab, var(--brand) 76%, #fff);
+  --brand-ink: #19152e;
+  --brand-light: color-mix(in oklab, var(--brand) 74%, #ffffff);
+  --brand-mid: color-mix(in oklab, var(--brand) 88%, #ffffff);
+  --brand-soft: color-mix(in oklab, var(--brand) 20%, var(--surface));
+
+  --signal: var(--success);
+
+  --star-gold: #ffd166;
+  --star-gold-light: #fff0b8;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  background: var(--canvas);
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  color: var(--brand-ink);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 26px;
+  cursor: pointer;
+}
+
+.logo {
+  width: 260px;
+  flex-shrink: 0;
+  overflow: visible;
+}
+
+.bot, .eyes, .smile, .antenna-tip, .check-badge {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.bot {
+  transform: none;
+  opacity: 1;
+}
+.eyes { animation: eyesBlinkLoop 3.6s ease-in-out infinite; }
+.smile { animation: smileLoop 3.6s cubic-bezier(0.34, 1.56, 0.64, 1) infinite; }
+.antenna-tip { animation: signalPingLoop 3.6s ease-in-out infinite; }
+.check-badge { animation: badgePop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) 0.7s both; }
+
+.brand-text { min-width: 195px; flex-shrink: 0; }
+
+.type-title {
+  position: relative;
+  margin: 0;
+  font-size: 40px;
+  font-weight: 800;
+  letter-spacing: -1px;
+  line-height: 1.1;
+  background: linear-gradient(115deg, var(--brand) 0%, var(--brand-mid) 52%, var(--brand-active) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  white-space: nowrap;
+  clip-path: inset(0 100% 0 0);
+  animation: revealTitle 0.85s steps(6, end) 0.25s forwards,
+             titleGlow 3.2s ease-in-out 1.4s infinite;
+}
+
+.type-title::after {
+  content: "";
+  display: inline-block;
+  width: 3px;
+  height: 0.82em;
+  margin-left: 4px;
+  vertical-align: -0.06em;
+  background: var(--brand);
+  opacity: 0;
+  animation: caretShow 0.75s step-end 0.25s 3,
+             caretHide 0.01s linear 2.2s forwards;
+}
+
+.type-sub {
+  margin: 6px 0 0;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1.8px;
+  text-transform: uppercase;
+  color: color-mix(in oklab, var(--brand) 84%, var(--brand-ink));
+  white-space: nowrap;
+  clip-path: inset(0 100% 0 0);
+  animation: revealSub 0.95s steps(22, end) 1.05s forwards;
+}
+
+@keyframes eyesBlinkLoop {
+  0%, 62%, 72%, 100% { transform: scaleY(1); }
+  66% { transform: scaleY(0.1); }
+  78%, 90% { transform: scaleY(1.12); }
+}
+@keyframes smileLoop {
+  0%, 58%, 100% { transform: scaleX(0.94) translateY(0); }
+  72%, 86% { transform: scaleX(1.24) translateY(-1px); }
+}
+@keyframes signalPingLoop {
+  0%, 62%, 100% { transform: scale(1); }
+  76% { transform: scale(1.28); }
+}
+@keyframes badgePop {
+  0% { opacity: 0; transform: scale(0.35); }
+  100% { opacity: 1; transform: scale(1); }
+}
+@keyframes revealTitle {
+  from { clip-path: inset(0 100% 0 0); }
+  to   { clip-path: inset(0 0 0 0); }
+}
+@keyframes revealSub {
+  from { clip-path: inset(0 100% 0 0); }
+  to   { clip-path: inset(0 0 0 0); }
+}
+@keyframes titleGlow {
+  0%, 100% { filter: drop-shadow(0 0 0 color-mix(in oklab, var(--brand) 0%, transparent)); }
+  50%      { filter: drop-shadow(0 4px 12px color-mix(in oklab, var(--brand) 22%, transparent)); }
+}
+@keyframes caretShow {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+@keyframes caretHide {
+  to { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bot, .eyes, .smile, .antenna-tip, .check-badge,
+  .type-title, .type-title::after, .type-sub {
+    animation: none !important;
+  }
+  .type-title, .type-sub { clip-path: none !important; }
+  .type-title::after { display: none !important; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="brand" id="kanbotBrand" tabindex="0" role="button" aria-label="Kanbot logo">
+  <svg class="logo" viewBox="0 0 340 228" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="shellGrad" x1="0" y1="0" x2="0.8" y2="1">
+        <stop offset="0%" stop-color="var(--brand-light)"/>
+        <stop offset="55%" stop-color="var(--brand)"/>
+        <stop offset="100%" stop-color="var(--brand-active)"/>
+      </linearGradient>
+      <linearGradient id="visorGrad" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="color-mix(in oklab, var(--brand-ink) 78%, #ffffff)"/>
+        <stop offset="100%" stop-color="var(--brand-ink)"/>
+      </linearGradient>
+      <linearGradient id="goldStarGrad" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="var(--star-gold-light)"/>
+        <stop offset="100%" stop-color="var(--star-gold)"/>
+      </linearGradient>
+      <filter id="faceGlow" x="-30%" y="-30%" width="160%" height="160%">
+        <feGaussianBlur stdDeviation="2.4" result="blur"/>
+        <feMerge>
+          <feMergeNode in="blur"/>
+          <feMergeNode in="SourceGraphic"/>
+        </feMerge>
+      </filter>
+      <clipPath id="clipBackOrbit">
+        <rect x="-80" y="-80" width="520" height="204"/>
+      </clipPath>
+      <clipPath id="clipFrontOrbit">
+        <rect x="-80" y="124" width="520" height="220"/>
+      </clipPath>
+      <path id="orbitMaster" d="M 170 124 m -142, 0 a 142,48 -18 1,0 284,0 a 142,48 -18 1,0 -284,0"/>
+
+      <g id="tplFolder">
+        <g transform="translate(-26, -20)">
+          <path d="M4 10 C4 6.5 6.8 4 10.2 4 H21 L26 10 H43 C46.2 10 48.5 12.2 48.5 15.2 V34 H4 Z" fill="var(--brand-hover)" stroke="var(--brand-ink)" stroke-width="2.6" stroke-linejoin="round"/>
+          <rect x="10" y="13" width="26" height="14" rx="3" fill="var(--surface)" stroke="var(--brand-ink)" stroke-width="2"/>
+          <path d="M2 21 L44 18 L51 39 C51.6 41.2 50 43.5 47.6 43.5 H7.5 C5 43.5 3.2 41.4 3.6 39 Z" fill="var(--brand-light)" stroke="var(--brand-ink)" stroke-width="2.6" stroke-linejoin="round"/>
+        </g>
+      </g>
+
+      <g id="tplTodo">
+        <g transform="translate(-22, -26)">
+          <rect x="0" y="0" width="44" height="52" rx="9" fill="var(--brand-soft)" stroke="var(--brand-ink)" stroke-width="2.6"/>
+          <circle cx="11" cy="13" r="2.3" fill="var(--brand)"/>
+          <rect x="17" y="11.2" width="19" height="3.6" rx="1.8" fill="var(--brand)"/>
+          <circle cx="11" cy="22" r="2.3" fill="var(--brand)"/>
+          <rect x="17" y="20.2" width="19" height="3.6" rx="1.8" fill="var(--brand)"/>
+          <circle cx="11" cy="31" r="2.3" fill="var(--brand)"/>
+          <rect x="17" y="29.2" width="16" height="3.6" rx="1.8" fill="var(--brand)"/>
+          <circle cx="11" cy="40" r="2.3" fill="var(--brand)"/>
+          <rect x="17" y="38.2" width="13" height="3.6" rx="1.8" fill="var(--brand)"/>
+          <g class="check-badge" transform="translate(33, 36)">
+            <circle cx="11.5" cy="11.5" r="11.5" fill="var(--signal)" stroke="var(--brand-ink)" stroke-width="2.2"/>
+            <path d="M6.8 11.8 L10 15 L16.6 8.2" fill="none" stroke="#ffffff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </g>
+        </g>
+      </g>
+
+      <g id="tplStar1">
+        <path d="M0 -15 C2.5 -4.5 4.5 -2.5 15 0 C4.5 2.5 2.5 4.5 0 15 C-2.5 4.5 -4.5 2.5 -15 0 C-4.5 -2.5 -2.5 -4.5 0 -15 Z" fill="url(#goldStarGrad)" stroke="var(--brand-ink)" stroke-width="2.2" stroke-linejoin="round"/>
+      </g>
+
+      <g id="tplStar2">
+        <path d="M0 -10.5 C1.8 -3.2 3.2 -1.8 10.5 0 C3.2 1.8 1.8 3.2 0 10.5 C-1.8 3.2 -3.2 1.8 -10.5 0 C-3.2 -1.8 -1.8 -3.2 0 -10.5 Z" fill="url(#goldStarGrad)" stroke="var(--brand-ink)" stroke-width="2" stroke-linejoin="round"/>
+      </g>
+
+      <!-- قناع لقطع خط المدار خلف العناصر المتحركة حتى لا يمر فوقها -->
+      <mask id="orbitCutoutMask">
+        <rect x="-120" y="-120" width="600" height="500" fill="#ffffff"/>
+        <g id="orbitCutouts"></g>
+      </mask>
+    </defs>
+
+    <!-- القوس الخلفي (مقطوع حول العناصر المتحركة) -->
+    <use href="#orbitMaster" clip-path="url(#clipBackOrbit)" mask="url(#orbitCutoutMask)"
+         fill="none" stroke="var(--brand-soft-border)" stroke-width="5.5" stroke-linecap="round"/>
+    <g id="orbitBackItems"></g>
+
+    <!-- الروبوت -->
+    <g class="bot">
+      <path d="M152 67 C153 56 187 56 188 67 Z" fill="var(--brand-hover)" stroke="var(--brand-ink)" stroke-width="3.2" stroke-linejoin="round"/>
+      <line x1="170" y1="58" x2="170" y2="42" stroke="var(--brand-hover)" stroke-width="5.5" stroke-linecap="round"/>
+      <circle class="antenna-tip" cx="170" cy="34" r="10.5" fill="url(#shellGrad)" stroke="var(--brand-ink)" stroke-width="3.2"/>
+      <ellipse cx="167" cy="31" rx="3.2" ry="2" transform="rotate(-25 167 31)" fill="#ffffff" opacity="0.65"/>
+
+      <rect x="84" y="99" width="20" height="44" rx="10" fill="var(--brand-hover)" stroke="var(--brand-ink)" stroke-width="3.4"/>
+      <rect x="236" y="99" width="20" height="44" rx="10" fill="var(--brand-hover)" stroke="var(--brand-ink)" stroke-width="3.4"/>
+
+      <path d="M100 122 C100 80 126 65 170 65 C214 65 240 80 240 122 C240 160 212 173 170 173 C128 173 100 160 100 122 Z" fill="url(#shellGrad)" stroke="var(--brand-ink)" stroke-width="3.8"/>
+      <path d="M122 87 C131 79 141 77 150 77" fill="none" stroke="#ffffff" stroke-width="6.5" stroke-linecap="round" opacity="0.38"/>
+
+      <rect x="115" y="87" width="110" height="68" rx="25" fill="url(#visorGrad)" stroke="var(--brand-ink)" stroke-width="3.4"/>
+      <path d="M190 90 L219 90 C222 103 211 118 190 124 Z" fill="#ffffff" opacity="0.06"/>
+
+      <g class="eyes" filter="url(#faceGlow)" fill="none" stroke="color-mix(in oklab, var(--brand-light) 78%, #ffffff)" stroke-width="5.6" stroke-linecap="round">
+        <path d="M130 118 C134 106 151 106 155 118"/>
+        <path d="M185 118 C189 106 206 106 210 118"/>
+      </g>
+      <path class="smile" filter="url(#faceGlow)" d="M152 130 C159 148 181 148 188 130 C177 134 163 134 152 130 Z" fill="color-mix(in oklab, var(--brand-light) 72%, #ffffff)"/>
+    </g>
+
+    <!-- القوس الأمامي (مقطوع حول العناصر المتحركة) -->
+    <use href="#orbitMaster" clip-path="url(#clipFrontOrbit)" mask="url(#orbitCutoutMask)"
+         fill="none" stroke="var(--brand-soft-border)" stroke-width="5.5" stroke-linecap="round"/>
+    <g id="orbitFrontItems"></g>
+  </svg>
+
+  <div class="brand-text">
+    <h1 class="type-title">Kanbot</h1>
+    <p class="type-sub">Plan · Track · Achieve</p>
+  </div>
+</div>
+
+<script>
+  const brand = document.getElementById('kanbotBrand');
+  const orbitMaster = document.getElementById('orbitMaster');
+  const backLayer = document.getElementById('orbitBackItems');
+  const frontLayer = document.getElementById('orbitFrontItems');
+  const cutoutsLayer = document.getElementById('orbitCutouts');
+
+  const totalLen = orbitMaster.getTotalLength();
+  const botCenterY = 124;
+
+  const specs = [
+    { href: '#tplFolder', offset: 0.48, scale: 0.96, cutoutR: 34 },
+    { href: '#tplStar1',  offset: 0.88, scale: 0.95, cutoutR: 22 },
+    { href: '#tplTodo',   offset: 0.04, scale: 0.96, cutoutR: 34 },
+    { href: '#tplStar2',  offset: 0.24, scale: 0.92, cutoutR: 18 }
+  ];
+
+  const items = specs.map((spec) => {
+    const el = document.createElementNS('http://www.w3.org/2000/svg', 'use');
+    el.setAttribute('href', spec.href);
+    backLayer.appendChild(el);
+
+    const cutout = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+    cutout.setAttribute('r', spec.cutoutR);
+    cutout.setAttribute('fill', '#000000');
+    cutoutsLayer.appendChild(cutout);
+
+    return { ...spec, el, cutout, wasBehind: null };
+  });
+
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let startTime = performance.now();
+  const duration = 6400;
+
+  function placeItems(now) {
+    const elapsed = (now - startTime) % duration;
+    const progress = reduced ? 0 : elapsed / duration;
+
+    items.forEach((item) => {
+      const t = (progress + item.offset) % 1;
+      const pt = orbitMaster.getPointAtLength(t * totalLen);
+      const x = pt.x.toFixed(2);
+      const y = pt.y.toFixed(2);
+
+      item.el.setAttribute('transform', `translate(${x}, ${y}) scale(${item.scale})`);
+      item.cutout.setAttribute('cx', x);
+      item.cutout.setAttribute('cy', y);
+
+      const isBehind = item.wasBehind === null
+        ? pt.y < botCenterY
+        : (item.wasBehind ? pt.y < botCenterY + 6 : pt.y < botCenterY - 6);
+
+      if (isBehind !== item.wasBehind) {
+        (isBehind ? backLayer : frontLayer).appendChild(item.el);
+        item.wasBehind = isBehind;
+      }
+      item.el.style.opacity = isBehind ? '0.96' : '1';
+    });
+
+    if (!reduced) {
+      requestAnimationFrame(placeItems);
+    }
+  }
+
+  function replaySplash() {
+    const targets = brand.querySelectorAll('.bot, .eyes, .smile, .antenna-tip, .check-badge, .type-title, .type-title::after, .type-sub');
+    targets.forEach((el) => {
+      el.style.animation = 'none';
+      void el.offsetWidth;
+      el.style.animation = '';
+    });
+    startTime = performance.now();
+  }
+
+  brand.addEventListener('click', replaySplash);
+  brand.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      replaySplash();
+    }
+  });
+
+  requestAnimationFrame(placeItems);
+</script>
+
+</body>
+</html>
