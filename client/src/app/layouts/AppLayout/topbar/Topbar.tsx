@@ -1,7 +1,8 @@
 
 import type { ReactNode } from 'react'
 import { createPortal } from 'react-dom'
-import { Bot, ChevronRight, CircleHelp, Palette, Search } from 'lucide-react'
+import * as DropdownMenu from '@radix-ui/react-dropdown-menu'
+import { Bot, ChevronRight, CircleHelp, MoreHorizontal, Moon, Palette, Search, Sun } from 'lucide-react'
 import { useParams } from 'react-router'
 import { useLayoutStore } from '@/app/layouts/AppLayout/shared/store/layoutStore'
 import { useCurrentProject } from '@/app/layouts/AppLayout/shared/hooks/useCurrentProject'
@@ -12,6 +13,7 @@ import { Breadcrumbs } from './components/Breadcrumbs'
 import { UserMenu } from './components/UserMenu'
 import { Tooltip } from '@/shared/components/Tooltip'
 import { NotificationCenter } from '@/features/notifications/components/NotificationCenter'
+import { useTheme } from '@/app/providers/theme'
 
 interface TopbarProps {
   title: string
@@ -48,6 +50,7 @@ export function Topbar({ title }: TopbarProps) {
   const setBackgroundPickerOpen = useLayoutStore(
     (state) => state.setBackgroundPickerOpen,
   )
+  const { theme, setTheme } = useTheme()
   const paletteKeys =
     typeof navigator !== 'undefined' &&
     /Mac|iPhone|iPad/.test(navigator.platform)
@@ -85,7 +88,7 @@ export function Topbar({ title }: TopbarProps) {
           <Button
             size="sm"
             variant="ghost"
-            className="topbar-pill inline-flex h-10 min-h-10 items-center justify-center gap-2 rounded-md border border-glass-line bg-glass px-3 text-muted shadow-sm transition-colors duration-200 hover:bg-glass-hover hover:text-brand-ink"
+            className="topbar-pill hidden h-10 min-h-10 items-center justify-center gap-2 rounded-md border border-glass-line bg-glass px-3 text-muted shadow-sm transition-colors duration-200 hover:bg-glass-hover hover:text-brand-ink sm:inline-flex"
             data-ai-planning-trigger
             leadingIcon={
               <Bot
@@ -108,7 +111,7 @@ export function Topbar({ title }: TopbarProps) {
 
         {/* Theme */}
         <Tooltip content="Change appearance">
-          <div className="flex size-10 shrink-0 items-center justify-center">
+          <div className="hidden size-10 shrink-0 items-center justify-center md:flex">
             <ThemeToggle />
           </div>
         </Tooltip>
@@ -118,7 +121,7 @@ export function Topbar({ title }: TopbarProps) {
             type="button"
             aria-label="Customize workspace background"
             onClick={() => setBackgroundPickerOpen(true)}
-            className={topbarControlClass}
+            className={`hidden ${topbarControlClass} sm:grid`}
           >
             <Palette aria-hidden="true" className="size-4" />
           </button>
@@ -130,7 +133,7 @@ export function Topbar({ title }: TopbarProps) {
             type="button"
             aria-label="Help and keyboard shortcuts"
             onClick={() => setShortcutsOpen(true)}
-            className={topbarControlClass}
+            className={`hidden ${topbarControlClass} md:grid`}
           >
             <CircleHelp
               aria-hidden="true"
@@ -138,6 +141,63 @@ export function Topbar({ title }: TopbarProps) {
             />
           </button>
         </Tooltip>
+
+        <DropdownMenu.Root>
+          <DropdownMenu.Trigger asChild>
+            <button
+              type="button"
+              aria-label="Open topbar menu"
+              className={`lg:hidden ${topbarControlClass}`}
+            >
+              <MoreHorizontal aria-hidden="true" className="size-4" />
+            </button>
+          </DropdownMenu.Trigger>
+          <DropdownMenu.Portal>
+            <DropdownMenu.Content
+              align="end"
+              sideOffset={8}
+              className="z-popover min-w-56 rounded-md border border-line bg-surface p-1 shadow-pop"
+            >
+              <DropdownMenu.Item
+                onSelect={() => setPaletteOpen(true)}
+                className="flex min-h-10 cursor-pointer items-center gap-2 rounded-sm px-3 text-small text-ink outline-none hover:bg-sunken focus:bg-sunken"
+              >
+                <Search aria-hidden="true" className="size-4" />
+                Search
+                <kbd dir="ltr" className="ms-auto text-caption text-muted">
+                  {paletteKeys}
+                </kbd>
+              </DropdownMenu.Item>
+              <DropdownMenu.Item
+                onSelect={() =>
+                  setTheme(theme === 'dark' ? 'light' : 'dark')
+                }
+                className="flex min-h-10 cursor-pointer items-center gap-2 rounded-sm px-3 text-small text-ink outline-none hover:bg-sunken focus:bg-sunken"
+              >
+                {theme === 'dark' ? (
+                  <Sun aria-hidden="true" className="size-4" />
+                ) : (
+                  <Moon aria-hidden="true" className="size-4" />
+                )}
+                Switch to {theme === 'dark' ? 'light' : 'dark'} mode
+              </DropdownMenu.Item>
+              <DropdownMenu.Item
+                onSelect={() => setBackgroundPickerOpen(true)}
+                className="flex min-h-10 cursor-pointer items-center gap-2 rounded-sm px-3 text-small text-ink outline-none hover:bg-sunken focus:bg-sunken"
+              >
+                <Palette aria-hidden="true" className="size-4" />
+                Workspace background
+              </DropdownMenu.Item>
+              <DropdownMenu.Item
+                onSelect={() => setShortcutsOpen(true)}
+                className="flex min-h-10 cursor-pointer items-center gap-2 rounded-sm px-3 text-small text-ink outline-none hover:bg-sunken focus:bg-sunken"
+              >
+                <CircleHelp aria-hidden="true" className="size-4" />
+                Keyboard shortcuts
+              </DropdownMenu.Item>
+            </DropdownMenu.Content>
+          </DropdownMenu.Portal>
+        </DropdownMenu.Root>
 
         {/* Search */}
         <Tooltip content={`Open search (${paletteKeys})`}>

@@ -51,7 +51,7 @@ export function Breadcrumbs({
       <ol className="flex min-w-0 items-center gap-1.5 text-small">
 
         {/* Home */}
-        <li className="flex h-10 shrink-0 items-center">
+        <li className="hidden h-10 shrink-0 items-center sm:flex">
           <Link
             to={paths.projects}
             aria-label="Home"
@@ -65,14 +65,14 @@ export function Breadcrumbs({
           </Link>
         </li>
 
-        <li className="flex h-10 shrink-0 items-center">
+        <li className="hidden h-10 shrink-0 items-center sm:flex">
           <Separator />
         </li>
 
         {/* Projects */}
         {projectId && (
           <>
-            <li className="flex h-10 shrink-0 items-center">
+            <li className="hidden h-10 shrink-0 items-center sm:flex">
               <Link
                 to={paths.projects}
                 className={linkClass}
@@ -81,7 +81,7 @@ export function Breadcrumbs({
               </Link>
             </li>
 
-            <li className="flex h-10 shrink-0 items-center">
+            <li className="hidden h-10 shrink-0 items-center sm:flex">
               <Separator />
             </li>
 
@@ -136,7 +136,7 @@ export function Breadcrumbs({
               )}
             </li>
 
-            <li className="flex h-10 shrink-0 items-center">
+            <li className="hidden h-10 shrink-0 items-center sm:flex">
               <Separator />
             </li>
           </>
