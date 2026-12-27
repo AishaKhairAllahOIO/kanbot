@@ -81,9 +81,10 @@ The client includes the core project and sprint workflow as well as the addition
 ### Navigation and personalization
 
 - Dark mode with a theme toggle; the selected theme is remembered in `localStorage`.
+- Choose a workspace background from the appearance picker. The selected preset follows the active light or dark theme and is applied to authenticated and authentication layouts.
 - Keyboard shortcuts:
   - `Ctrl/Cmd + K` opens the command palette.
-  - `?` opens keyboard shortcut help.
+  - `Shift + ?` opens keyboard shortcut help.
   - `c` creates a todo in the current project.
   - `/` focuses the current page's search field, when available.
   - `g` then `b` opens the current project's board.
