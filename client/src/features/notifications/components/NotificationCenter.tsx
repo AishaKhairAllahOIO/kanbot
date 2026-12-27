@@ -1,7 +1,8 @@
 
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import * as Popover from '@radix-ui/react-popover'
 import { Bell, Check, CheckCheck, Trash2 } from 'lucide-react'
+import { motion } from 'motion/react'
 import { Link } from 'react-router'
 import { paths } from '@/shared/config/paths'
 import { Tooltip } from '@/shared/components/Tooltip'
@@ -19,14 +20,37 @@ function formatDueDate(value: string) {
 
 export function NotificationCenter() {
   const [open, setOpen] = useState(false)
+  const [shakeKey, setShakeKey] = useState(0)
 
   const notifications = useNotificationStore((state) => state.notifications)
   const markRead = useNotificationStore((state) => state.markNotificationRead)
   const markAllRead = useNotificationStore((state) => state.markAllNotificationsRead)
   const clearNotifications = useNotificationStore((state) => state.clearNotifications)
 
+  const previousNotificationIds = useRef<Set<string> | null>(null)
+
   const unreadCount = notifications.filter((item) => !item.isRead).length
   const countLabel = unreadCount > 99 ? '99+' : String(unreadCount)
+
+  // Shake only when genuinely new notifications arrive.
+  useEffect(() => {
+    const currentIds = new Set(notifications.map((item) => item.id))
+
+    if (previousNotificationIds.current === null) {
+      previousNotificationIds.current = currentIds
+      return
+    }
+
+    const hasNewNotification = notifications.some(
+      (item) => !previousNotificationIds.current?.has(item.id),
+    )
+
+    previousNotificationIds.current = currentIds
+
+    if (hasNewNotification) {
+      setShakeKey((current) => current + 1)
+    }
+  }, [notifications])
 
   return (
     <Popover.Root open={open} onOpenChange={setOpen}>
@@ -49,7 +73,18 @@ export function NotificationCenter() {
             aria-expanded={open}
             className="topbar-action relative grid size-10 shrink-0 place-content-center rounded-md border border-glass-line bg-glass text-muted shadow-sm hover:bg-glass-hover hover:text-brand-ink"
           >
-            <Bell aria-hidden="true" className="size-4" />
+            <motion.span
+              key={shakeKey}
+              className="grid place-items-center"
+              animate={
+                shakeKey > 0
+                  ? { rotate: [0, -15, 15, -12, 12, -6, 6, 0] }
+                  : { rotate: 0 }
+              }
+              transition={{ duration: 0.7, ease: 'easeInOut' }}
+            >
+              <Bell aria-hidden="true" className="size-4" />
+            </motion.span>
 
             {unreadCount > 0 && (
               <span
@@ -70,7 +105,6 @@ export function NotificationCenter() {
           aria-label="Notifications"
           className="z-popover w-[min(20rem,calc(100vw-2rem))] overflow-hidden rounded-lg border border-line bg-raised shadow-pop outline-none"
         >
-          {/* Header */}
           <header className="flex items-center justify-between gap-3 border-b border-line px-3.5 py-3">
             <div className="min-w-0">
               <Popover.Title className="text-small font-semibold text-ink">
@@ -111,7 +145,6 @@ export function NotificationCenter() {
             </div>
           </header>
 
-          {/* Empty state */}
           {notifications.length === 0 ? (
             <div className="grid justify-items-center gap-2 px-5 py-8 text-center">
               <div className="grid size-10 place-items-center rounded-full bg-brand-soft text-brand">
@@ -127,7 +160,6 @@ export function NotificationCenter() {
               </p>
             </div>
           ) : (
-            /* Notifications list */
             <ul className="max-h-[min(24rem,65vh)] divide-y divide-line overflow-y-auto">
               {notifications.map((item) => (
                 <li
