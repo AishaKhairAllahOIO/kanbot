@@ -1,4 +1,3 @@
-
 import { useState } from 'react'
 import {
   ChevronDown,
@@ -180,22 +179,39 @@ export function FocusTimer() {
 
             {timer.task && (
               <div className="flex min-w-0 items-center gap-2 rounded-md bg-sunken/50 px-2 py-2">
-                <div className="grid size-14 shrink-0 place-items-center overflow-hidden rounded-full bg-sunken/70">
-                  <div className="grid size-[54px] place-items-center">
-                    <div className="origin-center scale-[0.5]">
-                      {timer.mode === 'break' ? (
-                        <FocusCoffeeIllustration
-                          progress={progress}
-                          isRunning={timer.status === 'running'}
-                        />
-                      ) : (
-                        <FocusPlantIllustration
-                          progress={progress}
-                          isRunning={timer.status === 'running'}
-                        />
-                      )}
+                {/* Focus / Break illustration */}
+                <div className="relative size-14 shrink-0 overflow-hidden rounded-full bg-sunken/70">
+                  {timer.mode === 'break' ? (
+                    <div
+                      className="absolute left-1/2 top-1/2"
+                      style={{
+                        width: 118,
+                        height: 112,
+                        transform: 'translate(-50%, -50%) scale(0.38)',
+                        transformOrigin: 'center',
+                      }}
+                    >
+                      <FocusCoffeeIllustration
+                        progress={progress}
+                        isRunning={timer.status === 'running'}
+                      />
                     </div>
-                  </div>
+                  ) : (
+                    <div
+                      className="absolute left-1/2 top-1/2"
+                      style={{
+                        width: 112,
+                        height: 120,
+                        transform: 'translate(-50%, -50%) scale(0.50)',
+                        transformOrigin: 'center',
+                      }}
+                    >
+                      <FocusPlantIllustration
+                        progress={progress}
+                        isRunning={timer.status === 'running'}
+                      />
+                    </div>
+                  )}
                 </div>
 
                 <div className="grid min-w-0 flex-1 gap-0.5">
